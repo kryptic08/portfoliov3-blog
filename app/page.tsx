@@ -122,7 +122,7 @@ export default async function Home() {
               </div>
             ) : (
               <div className="bg-black/[.05] dark:bg-white/[.06] p-6 rounded-lg text-center">
-                <p>No articles found. Check back soon!</p>
+                <p>No articles found. Building the code and the contents</p>
               </div>
             )}
           </section>
