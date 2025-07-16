@@ -5,6 +5,8 @@ import NavbarMenu from "@/components/navigation/NavbarMenu";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { getCategoryPostUrl } from "@/utils/urls";
 
+export const runtime = "edge";
+
 export async function generateMetadata({
   params,
 }: {
