@@ -5,6 +5,10 @@ import NavbarMenu from "@/components/navigation/NavbarMenu";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+// Remove Edge Runtime configuration to keep blog posts statically generated
+// This provides better performance and SEO for individual blog posts
+// export const runtime = "edge";
+
 export async function generateMetadata({
   params,
 }: {

@@ -6,6 +6,9 @@ import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
 import { ChevronDown } from "lucide-react";
 
+// Add Edge Runtime configuration for Cloudflare Pages
+export const runtime = "edge";
+
 interface BlogPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }

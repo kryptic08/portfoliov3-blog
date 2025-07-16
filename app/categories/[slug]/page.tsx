@@ -5,6 +5,9 @@ import NavbarMenu from "@/components/navigation/NavbarMenu";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { getCategoryPostUrl } from "@/utils/urls";
 
+// Add Edge Runtime configuration for Cloudflare Pages
+export const runtime = "edge";
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,12 +33,13 @@ export async function generateMetadata({
   };
 }
 
-export async function generateStaticParams() {
-  const categories = await getCategories();
-  return categories.map((category) => ({
-    slug: category.slug,
-  }));
-}
+// Remove generateStaticParams to make it fully dynamic
+// export async function generateStaticParams() {
+//   const categories = await getCategories();
+//   return categories.map((category) => ({
+//     slug: category.slug,
+//   }));
+// }
 
 function SortFilter({
   sortOrder,
@@ -233,10 +237,10 @@ export default async function CategoryPage({
                     {post.category.slice(0, 3).map((cat) => (
                       <span
                         key={cat.slug}
-                        className={`inline-block px-2 py-1 rounded-full text-xs ${
+                        className={`inline-block px-2 py-1 rounded-full text-xs backdrop-blur-sm border ${
                           cat.slug === slug
-                            ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                            : "bg-gray-500/10 text-gray-400 border border-gray-800/20"
+                            ? "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                            : "bg-white/10 text-white border-white/20"
                         }`}
                       >
                         {cat.name}
@@ -245,10 +249,23 @@ export default async function CategoryPage({
                   </div>
                 )}
 
-                {/* Read more indicator */}
-                <div className="flex justify-end pt-2 border-t border-gray-800/20">
-                  <span className="text-blue-500 text-sm font-medium">
-                    Read Article →
+                {/* Read Article Button */}
+                <div className="flex justify-end">
+                  <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-sm backdrop-blur-sm bg-white/10 px-3 py-1 rounded-full border border-white/20">
+                    Read Article
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
                   </span>
                 </div>
               </div>
