@@ -13,12 +13,16 @@ import { getCategories } from "@/services/hygraph";
 interface HomeProps {
   blogPosts: BlogPost[];
   allBlogPosts: BlogPost[];
+  categories: any[];
 }
 
-export default function HomeClient({ blogPosts, allBlogPosts }: HomeProps) {
+export default function HomeClient({
+  blogPosts,
+  allBlogPosts,
+  categories,
+}: HomeProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollY, setScrollY] = useState(0);
-  const [categoriesCount, setCategoriesCount] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,14 +46,6 @@ export default function HomeClient({ blogPosts, allBlogPosts }: HomeProps) {
 
     window.addEventListener("scroll", throttledScroll, { passive: true });
     return () => window.removeEventListener("scroll", throttledScroll);
-  }, []);
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      const categories = await getCategories();
-      setCategoriesCount(categories.length);
-    };
-    fetchCategories();
   }, []);
 
   // Calculate smooth opacity based on scroll position
@@ -96,7 +92,7 @@ export default function HomeClient({ blogPosts, allBlogPosts }: HomeProps) {
             </span>
             <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
               <span className="font-bold text-green-400">
-                {categoriesCount}
+                {categories.length}
               </span>
               Categories
             </span>
@@ -142,7 +138,7 @@ export default function HomeClient({ blogPosts, allBlogPosts }: HomeProps) {
               <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
                 <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                 <span className="font-bold text-green-400">
-                  {categoriesCount}
+                  {categories.length}
                 </span>
                 Categories
               </span>
@@ -282,7 +278,7 @@ export default function HomeClient({ blogPosts, allBlogPosts }: HomeProps) {
                   <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg">
                     <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                     <span className="font-bold text-green-400">
-                      {categoriesCount}
+                      {categories.length}
                     </span>
                     Categories
                   </div>
