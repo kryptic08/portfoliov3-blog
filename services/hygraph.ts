@@ -86,6 +86,9 @@ export async function getCategories() {
         id
         name
         slug
+        categoryThumbnail {
+          url
+        }
       }
     }
   `;
@@ -145,6 +148,9 @@ export async function getCategoriesWithPostCount() {
         id
         name
         slug
+        categoryThumbnail {
+          url
+        }
       }
       posts {
         category {

@@ -4,12 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  User,
-  PenLineIcon,
-  SquareChevronDownIcon,
-  HomeIcon,
-} from "lucide-react";
+import { PenLineIcon, SquareChevronDownIcon } from "lucide-react";
 import { JetBrains_Mono } from "next/font/google";
 
 const jetbrains = JetBrains_Mono({

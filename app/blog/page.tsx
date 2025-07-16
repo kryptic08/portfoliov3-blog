@@ -1,16 +1,150 @@
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import Link from "next/link";
 import Image from "next/image";
-import { getPosts } from "@/services/hygraph";
+import { getPosts, getCategories } from "@/services/hygraph";
 import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
+import { ChevronDown } from "lucide-react";
 
-export default async function BlogPage() {
-  const blogPosts = await getPosts();
+interface BlogPageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
 
-  // Extract featured post (latest post) and remaining posts
-  const featuredPost = blogPosts.length > 0 ? blogPosts[0] : null;
-  const remainingPosts = blogPosts.length > 1 ? blogPosts.slice(1) : [];
+interface Category {
+  name: string;
+  slug: string;
+}
+
+// Client component for filter dropdowns
+function CategoryFilter({
+  categories,
+  selectedCategory,
+}: {
+  categories: Category[];
+  selectedCategory: string | null;
+}) {
+  return (
+    <div className="relative group">
+      <div className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-all duration-200 shadow-lg cursor-pointer">
+        <span className="text-sm font-medium text-white/90">
+          {selectedCategory
+            ? categories.find((cat) => cat.slug === selectedCategory)?.name ||
+              "All Categories"
+            : "All Categories"}
+        </span>
+        <ChevronDown
+          size={16}
+          className="transition-transform text-white/70 group-hover:rotate-180"
+        />
+      </div>
+
+      <div className="absolute top-full left-0 mt-2 w-48 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl z-50 max-h-60 overflow-y-auto opacity-0 group-hover:opacity-100 transition-all duration-200">
+        <Link
+          href="/blog"
+          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
+            !selectedCategory ? "text-blue-400 bg-white/5" : "text-white/90"
+          }`}
+        >
+          All Categories
+        </Link>
+
+        {categories.map((category) => (
+          <Link
+            key={category.slug}
+            href={`/blog?category=${category.slug}`}
+            className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
+              selectedCategory === category.slug
+                ? "text-blue-400 bg-white/5"
+                : "text-white/90"
+            }`}
+          >
+            {category.name}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SortFilter({
+  sortOrder,
+  selectedCategory,
+}: {
+  sortOrder: string;
+  selectedCategory: string | null;
+}) {
+  const baseUrl = selectedCategory
+    ? `/blog?category=${selectedCategory}`
+    : "/blog";
+
+  return (
+    <div className="relative group">
+      <div className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-all duration-200 shadow-lg cursor-pointer">
+        <span className="text-sm font-medium text-white/90">
+          {sortOrder === "oldest" ? "Oldest" : "Recent"}
+        </span>
+        <ChevronDown
+          size={16}
+          className="transition-transform text-white/70 group-hover:rotate-180"
+        />
+      </div>
+
+      <div className="absolute top-full left-0 mt-2 w-32 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl z-50 opacity-0 group-hover:opacity-100 transition-all duration-200">
+        <Link
+          href={baseUrl}
+          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
+            sortOrder !== "oldest"
+              ? "text-blue-400 bg-white/5"
+              : "text-white/90"
+          }`}
+        >
+          Recent
+        </Link>
+        <Link
+          href={`${baseUrl}${selectedCategory ? "&" : "?"}sort=oldest`}
+          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
+            sortOrder === "oldest"
+              ? "text-blue-400 bg-white/5"
+              : "text-white/90"
+          }`}
+        >
+          Oldest
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const resolvedSearchParams = await searchParams;
+  const categoryFilter = resolvedSearchParams.category as string | undefined;
+  const sortOrder = resolvedSearchParams.sort as string | undefined;
+
+  // Fetch all posts and categories
+  const [allPosts, categories] = await Promise.all([
+    getPosts(),
+    getCategories(),
+  ]);
+
+  // Filter posts by category if selected
+  const filteredPosts = categoryFilter
+    ? allPosts.filter((post) =>
+        post.category?.some((cat) => cat.slug === categoryFilter)
+      )
+    : allPosts;
+
+  // Sort posts
+  const filteredAndSortedPosts = filteredPosts.sort((a, b) => {
+    const dateA = new Date(a.createdAt).getTime();
+    const dateB = new Date(b.createdAt).getTime();
+    return sortOrder === "oldest" ? dateA - dateB : dateB - dateA;
+  });
+
+  // Extract featured post and remaining posts
+  const featuredPost =
+    filteredAndSortedPosts.length > 0 ? filteredAndSortedPosts[0] : null;
+  const remainingPosts =
+    filteredAndSortedPosts.length > 1 ? filteredAndSortedPosts.slice(1) : [];
 
   return (
     <>
@@ -22,14 +156,35 @@ export default async function BlogPage() {
       {/* Main content with padding to account for fixed navbar */}
       <div className="min-h-screen p-2 pb-8 sm:pb-10 gap-3 sm:gap-4 sm:p-10 pt-[60px] sm:pt-[50px] font-mono bg-gray-950">
         <div className="container mx-auto px-4 py-12 max-w-7xl">
-          <h1 className="text-4xl font-bold mb-12 text-left">Blogs</h1>
+          {/* Header with title and filters */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
+            <h1 className="text-4xl font-bold">Blogs</h1>
 
-          {blogPosts.length === 0 ? (
+            {/* Filters */}
+            <div className="flex flex-wrap gap-3">
+              <CategoryFilter
+                categories={categories}
+                selectedCategory={categoryFilter || null}
+              />
+              <SortFilter
+                sortOrder={sortOrder || "recent"}
+                selectedCategory={categoryFilter || null}
+              />
+            </div>
+          </div>
+
+          {filteredAndSortedPosts.length === 0 ? (
             <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
               <p className="text-xl opacity-70">
-                No blog posts available at the moment.
+                {categoryFilter
+                  ? `No blog posts found in this category.`
+                  : "No blog posts available at the moment."}
               </p>
-              <p className="mt-2">Check back soon for new content!</p>
+              <p className="mt-2">
+                {categoryFilter
+                  ? "Try selecting a different category or view all posts."
+                  : "Check back soon for new content!"}
+              </p>
             </div>
           ) : (
             <div className="space-y-12">
@@ -74,7 +229,6 @@ export default async function BlogPage() {
                             </p>
                           )}
 
-                          {/* Author and Read More */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               {featuredPost.author?.photo && (
@@ -102,7 +256,6 @@ export default async function BlogPage() {
                             </div>
                           </div>
 
-                          {/* Categories */}
                           {featuredPost.category &&
                             featuredPost.category.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-6">
@@ -117,7 +270,6 @@ export default async function BlogPage() {
                               </div>
                             )}
 
-                          {/* Read Article - Bottom Right */}
                           <div className="flex flex-wrap gap-2 mt-6">
                             <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-sm backdrop-blur-sm bg-white/10 px-3 py-1 rounded-full border border-white/20">
                               Read Article
@@ -156,7 +308,6 @@ export default async function BlogPage() {
                         className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden group"
                       >
                         <div className="flex flex-col h-full">
-                          {/* Image */}
                           {post.featuredImage && (
                             <div className="relative h-48 overflow-hidden">
                               <Image
@@ -168,7 +319,6 @@ export default async function BlogPage() {
                             </div>
                           )}
 
-                          {/* Content */}
                           <div className="p-5 flex-grow flex flex-col">
                             <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors">
                               {post.title}
@@ -180,7 +330,6 @@ export default async function BlogPage() {
                               </p>
                             )}
 
-                            {/* Categories */}
                             {post.category && post.category.length > 0 && (
                               <div className="flex flex-wrap gap-1 mb-4">
                                 {post.category.slice(0, 2).map((cat) => (
@@ -194,7 +343,6 @@ export default async function BlogPage() {
                               </div>
                             )}
 
-                            {/* Footer */}
                             <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-800/20">
                               <div className="flex items-center gap-2">
                                 {post.author?.photo && (
@@ -217,7 +365,6 @@ export default async function BlogPage() {
                                   </time>
                                 </div>
                               </div>
-
                               <span className="text-blue-500 text-sm group-hover:underline">
                                 Read →
                               </span>
