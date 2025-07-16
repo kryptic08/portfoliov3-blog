@@ -48,7 +48,6 @@ export async function generateMetadata({
       "tech article",
     ],
     authors: [{ name: authorName }],
-    publishedTime: post.createdAt,
     openGraph: {
       title: post.title,
       description: excerpt,
