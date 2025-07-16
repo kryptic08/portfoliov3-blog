@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Image optimization
   images: {
+    unoptimized: true, // Required for static export
     remotePatterns: [
       {
         protocol: 'https',
@@ -29,6 +31,20 @@ const nextConfig: NextConfig = {
         pathname: '**',
       }
     ]
+  },
+
+  // Optimize build for Cloudflare Pages
+  experimental: {
+    // Remove outputFileTracingExcludes from experimental
+  },
+
+  // Move outputFileTracingExcludes to root level
+  outputFileTracingExcludes: {
+    '*': [
+      'node_modules/@swc/core-linux-x64-gnu',
+      'node_modules/@swc/core-linux-x64-musl',
+      'node_modules/@esbuild/linux-x64',
+    ],
   },
 };
 
