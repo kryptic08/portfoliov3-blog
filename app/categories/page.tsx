@@ -4,13 +4,43 @@ import { getCategoriesWithPostCount } from "@/services/hygraph";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import { ArrowLeft } from "lucide-react";
 import { getCategoryUrl } from "@/utils/urls";
+import { Metadata } from "next";
 
-export async function generateMetadata() {
-  return {
-    title: "Categories",
-    description: "Browse all blog categories",
-  };
-}
+export const metadata: Metadata = {
+  title: "Blog Categories | Explore Topics & Tech Subjects",
+  description:
+    "Browse all blog categories covering technology, programming, web development, software engineering, and more. Find articles organized by your interests.",
+  keywords: [
+    "blog categories",
+    "tech topics",
+    "programming subjects",
+    "software development",
+    "web development",
+    "technology categories",
+  ],
+  openGraph: {
+    title: "Blog Categories | Explore Topics & Tech Subjects",
+    description:
+      "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
+    url: "/categories",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Kirby Cope's Blog Categories",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog Categories | Explore Topics & Tech Subjects",
+    description:
+      "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
+    images: ["/og-image.png"],
+  },
+};
 
 export default async function CategoriesPage() {
   const categories = await getCategoriesWithPostCount();

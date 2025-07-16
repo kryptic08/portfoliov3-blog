@@ -5,9 +5,46 @@ import { getPosts, getCategories } from "@/services/hygraph";
 import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
 import { ChevronDown } from "lucide-react";
+import { Metadata } from "next";
 
 // Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
+
+export const metadata: Metadata = {
+  title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+  description:
+    "Explore all blog posts covering the latest in technology, programming, web development, and software engineering. Stay updated with cutting-edge tech trends and professional insights.",
+  keywords: [
+    "tech blog",
+    "programming articles",
+    "software development",
+    "web development",
+    "technology news",
+    "coding tutorials",
+  ],
+  openGraph: {
+    title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+    description:
+      "Explore all blog posts covering the latest in technology, programming, web development, and software engineering.",
+    url: "/blog",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Kirby Cope's Tech Blog - All Posts",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+    description:
+      "Explore all blog posts covering the latest in technology, programming, web development, and software engineering.",
+    images: ["/og-image.png"],
+  },
+};
 
 interface BlogPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

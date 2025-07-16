@@ -4,6 +4,7 @@ import BlogPost from "@/components/blog/BlogPost";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Metadata } from "next";
 
 // Remove Edge Runtime configuration to keep blog posts statically generated
 // This provides better performance and SEO for individual blog posts
@@ -13,20 +14,66 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ categoryslug: string; postslug: string }>;
-}) {
-  const { postslug } = await params;
+}): Promise<Metadata> {
+  const { categoryslug, postslug } = await params;
   const post = await getPostBySlug(postslug);
 
   if (!post) {
     return {
       title: "Post Not Found",
       description: "The requested blog post could not be found.",
+      openGraph: {
+        title: "Post Not Found",
+        description: "The requested blog post could not be found.",
+        images: ["/og-image.png"],
+      },
     };
   }
 
+  const excerpt =
+    post.excerpt || `Read ${post.title} on Kirby Cope's tech blog`;
+  const authorName = post.author?.name || "Kirby Cope";
+  const ogImageUrl = post.featuredImage?.url || "/og-image.png";
+  const postUrl = `/blogs/${categoryslug}/${postslug}`;
+  const categoryNames = post.category?.map((cat) => cat.name) || [];
+
   return {
-    title: post.title,
-    description: post.excerpt || `Read ${post.title} on our blog`,
+    title: `${post.title} | Kirby Cope's Blog`,
+    description: excerpt,
+    keywords: [
+      ...categoryNames,
+      "technology",
+      "programming",
+      "blog",
+      "tech article",
+    ],
+    authors: [{ name: authorName }],
+    publishedTime: post.createdAt,
+    openGraph: {
+      title: post.title,
+      description: excerpt,
+      url: postUrl,
+      type: "article",
+      publishedTime: post.createdAt,
+      authors: [authorName],
+      section: categoryNames.length > 0 ? categoryNames[0] : "Technology",
+      tags: categoryNames,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${post.title} - Featured Image`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: excerpt,
+      images: [ogImageUrl],
+      creator: `@${authorName.toLowerCase().replace(/\s+/g, "")}`,
+    },
   };
 }
 

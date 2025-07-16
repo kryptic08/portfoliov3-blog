@@ -4,6 +4,7 @@ import { getPostsByCategory } from "@/services/hygraph";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { getCategoryPostUrl } from "@/utils/urls";
+import { Metadata } from "next";
 
 // Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
@@ -12,14 +13,20 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
   const posts = await getPostsByCategory(slug);
 
   if (posts.length === 0) {
     return {
-      title: `Category: ${slug}`,
+      title: `Category: ${slug} | Blog Posts`,
       description: `No posts found for category ${slug}`,
+      openGraph: {
+        title: `Category: ${slug} | Blog Posts`,
+        description: `No posts found for category ${slug}`,
+        url: `/categories/${slug}`,
+        images: ["/og-image.png"],
+      },
     };
   }
 
@@ -28,8 +35,39 @@ export async function generateMetadata({
     posts[0]?.category?.find((cat) => cat.slug === slug)?.name || slug;
 
   return {
-    title: `Category: ${categoryName}`,
-    description: `Browse posts in the ${categoryName} category`,
+    title: `${categoryName} | Blog Posts & Articles`,
+    description: `Explore ${
+      posts.length
+    } posts in the ${categoryName} category. Discover articles about ${categoryName.toLowerCase()} and related topics.`,
+    keywords: [
+      categoryName,
+      "blog posts",
+      "articles",
+      "technology",
+      "programming",
+    ],
+    openGraph: {
+      title: `${categoryName} | Blog Posts & Articles`,
+      description: `Explore ${
+        posts.length
+      } posts in the ${categoryName} category. Discover articles about ${categoryName.toLowerCase()} and related topics.`,
+      url: `/categories/${slug}`,
+      type: "website",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${categoryName} - Kirby Cope's Blog`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${categoryName} | Blog Posts & Articles`,
+      description: `Explore ${posts.length} posts in the ${categoryName} category.`,
+      images: ["/og-image.png"],
+    },
   };
 }
 
