@@ -6,8 +6,6 @@ import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
 import { ChevronDown } from "lucide-react";
 
-export const runtime = "edge";
-
 interface BlogPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
