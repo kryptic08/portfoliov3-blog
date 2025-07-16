@@ -1,12 +1,12 @@
 name = "portfoliov3-blog"
 compatibility_date = "2024-01-01"
-pages_build_output_dir = ".vercel/output/static"
+pages_build_output_dir = ".next"
 
-# Exclude cache files and large build artifacts
-[build]
-command = "npm run build"
+[env.production]
+compatibility_date = "2024-01-01"
 
-[build.upload]
+[env.preview]
+compatibility_date = "2024-01-01"
 exclude = [
   ".next/cache",
   "cache",
