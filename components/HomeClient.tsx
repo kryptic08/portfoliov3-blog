@@ -8,12 +8,17 @@ import Image from "next/image";
 import { BlogPost } from "@/types/blog";
 import { Verified } from "lucide-react";
 import { getBlogPostUrl } from "@/utils/urls";
-import { getCategories } from "@/services/hygraph";
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
 
 interface HomeProps {
   blogPosts: BlogPost[];
   allBlogPosts: BlogPost[];
-  categories: any[];
+  categories: Category[];
 }
 
 export default function HomeClient({
@@ -184,7 +189,7 @@ export default function HomeClient({
           paddingBottom: isScrolled ? "120px" : "80px", // Adjust for rounded bottom bar
         }}
       >
-        <main className="flex flex-col gap-6 sm:gap-[32px] w-full max-w-5xl mx-auto">
+        <main className="flex flex-col gap-6 sm:gap-[32px] w-full max-w-6xl mx-auto">
           {/* Twitter-style profile section (About Me) - Enhanced */}
           <section
             id="about"
@@ -197,11 +202,11 @@ export default function HomeClient({
               })`,
             }}
           >
-            {/* Enhanced Cover Image with Gradient */}
+            {/* Clean Cover Image with Smooth Gradient - Mobile 16:9 */}
             <div
-              className="relative w-full bg-gradient-to-r from-blue-600 via-purple-600 to-teal-600 transition-all duration-1000 ease-out"
+              className="relative w-full transition-all duration-1000 ease-out"
               style={{
-                height: isScrolled ? "0px" : "240px",
+                height: isScrolled ? "0px" : "clamp(180px, 25vw, 240px)", // Responsive height
                 opacity: isScrolled ? 0 : 1,
               }}
             >
@@ -209,16 +214,16 @@ export default function HomeClient({
                 src="/blue-home-desktop.png"
                 alt="Profile Cover"
                 fill
-                className="object-cover transition-opacity duration-1000 ease-out opacity-80"
+                className="object-cover transition-opacity duration-1000 ease-out"
                 priority
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-600/60 via-purple-600/60 to-teal-600/60 mix-blend-multiply"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+              {/* Smooth gradient overlay for better transition */}
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-950/90"></div>
             </div>
 
             {/* Enhanced Profile Section */}
             <div
-              className="px-6 sm:px-8 transition-all duration-1000 ease-out"
+              className="px-4 sm:px-6 md:px-8 transition-all duration-1000 ease-out relative"
               style={{
                 paddingTop: isScrolled ? "8px" : "0px",
                 paddingBottom: isScrolled ? "8px" : "0px",
@@ -226,12 +231,12 @@ export default function HomeClient({
             >
               {/* Profile Image - positioned to overlap the cover */}
               <div
-                className="relative border-4 border-gray-950 rounded-full inline-block transition-all duration-1000 ease-out"
+                className="relative border-4 border-gray-950 rounded-full inline-block transition-all duration-1000 ease-out z-10"
                 style={{
-                  width: isScrolled ? "48px" : "140px",
-                  height: isScrolled ? "48px" : "140px",
-                  marginTop: isScrolled ? "-24px" : "-70px",
-                  marginBottom: isScrolled ? "0px" : "20px",
+                  width: isScrolled ? "48px" : "clamp(90px, 12vw, 120px)", // Responsive size
+                  height: isScrolled ? "48px" : "clamp(90px, 12vw, 120px)", // Responsive size
+                  marginTop: isScrolled ? "-24px" : "clamp(-45px, -6vw, -60px)", // Responsive margin
+                  marginBottom: isScrolled ? "0px" : "16px",
                 }}
               >
                 <ProfileImage />
@@ -239,73 +244,75 @@ export default function HomeClient({
 
               {/* Profile Info - hidden when scrolled */}
               <div
-                className="transition-all duration-1000 ease-out"
+                className="transition-all duration-1000 ease-out relative z-10"
                 style={{
                   opacity: isScrolled ? 0 : 1,
                   maxHeight: isScrolled ? "0px" : "500px",
-                  paddingBottom: isScrolled ? "0px" : "28px",
+                  paddingBottom: isScrolled ? "0px" : "24px",
+                  paddingTop: isScrolled ? "0px" : "8px",
                   transform: `translateY(${isScrolled ? "-20px" : "0px"})`,
                 }}
               >
-                <h3 className="text-xl sm:text-2xl font-bold mb-2 text-white/90">
-                  Kirby Cope{" "}
-                  <Verified className="inline-block text-blue-400 " />
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-2 text-white">
+                  Kirby Cope <Verified className="inline-block text-blue-400" />
                 </h3>
-                <p className="text-white/70 text-sm sm:text-base mb-4 sm:mb-6">
+                <p className="text-gray-300 text-sm sm:text-base mb-4 sm:mb-6">
                   @kirbycope
                 </p>
+
+                {/* Clean bio section without extra wrapper */}
                 <div className="mb-4 sm:mb-6 space-y-3">
-                  <p className="leading-relaxed text-sm sm:text-base text-white/85">
+                  <p className="leading-relaxed text-sm sm:text-base text-gray-200">
                     Welcome to my blog! I am a very updated to the latest tech
                     and very opinionated, also this is going to be a place where
                     I can share my thoughts and ideas with the world.
                   </p>
-                  <p className="leading-relaxed text-sm sm:text-base text-white/85">
+                  <p className="leading-relaxed text-sm sm:text-base text-gray-200">
                     I still don&apos;t know what to put here but I will figure
                     it out
                   </p>
                 </div>
 
-                {/* Enhanced Twitter-style stats with glass chips */}
-                <div className="flex flex-wrap gap-3 pt-4">
-                  <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg">
-                    <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                {/* Mobile-optimized stats with improved glass design */}
+                <div className="flex flex-wrap gap-2 sm:gap-3 pt-2">
+                  <div className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg">
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-500 rounded-full"></div>
                     <span className="font-bold text-blue-400">
                       {allBlogPosts.length}
                     </span>
-                    Posts
+                    <span className="text-gray-300">Posts</span>
                   </div>
-                  <div className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg">
-                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg">
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-green-500 rounded-full"></div>
                     <span className="font-bold text-green-400">
                       {categories.length}
                     </span>
-                    Categories
+                    <span className="text-gray-300">Categories</span>
                   </div>
                   <a
                     href="https://github.com/kryptic08"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg hover:bg-white/20 transition-all"
+                    className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
                   >
-                    <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-                    GitHub
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-500 rounded-full"></div>
+                    <span className="text-gray-300">GitHub</span>
                   </a>
                   <a
                     href="https://www.facebook.com/kirby.cope.37"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg hover:bg-white/20 transition-all"
+                    className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
                   >
-                    <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                    Facebook
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-600 rounded-full"></div>
+                    <span className="text-gray-300">Facebook</span>
                   </a>
                   <a
                     href="mailto:contact@kirbycope.com"
-                    className="inline-flex items-center gap-2 bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 shadow-lg hover:bg-white/20 transition-all"
+                    className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
                   >
-                    <div className="w-2 h-2 bg-red-400 rounded-full"></div>
-                    Email
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full"></div>
+                    <span className="text-gray-300">Email</span>
                   </a>
                 </div>
               </div>
