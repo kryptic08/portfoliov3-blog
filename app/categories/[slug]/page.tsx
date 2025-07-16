@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getPostsByCategory, getCategories } from "@/services/hygraph";
+import { getPostsByCategory } from "@/services/hygraph";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { getCategoryPostUrl } from "@/utils/urls";
