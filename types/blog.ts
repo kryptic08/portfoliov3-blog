@@ -1,11 +1,31 @@
+export interface Author {
+  name: string;
+  bio?: string;
+  photo?: {
+    url: string;
+  };
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface Content {
+  html: string;
+}
+
 export interface BlogPost {
-  id: string | number;
+  id: string;
   title: string;
   slug: string;
-  content: string;
   excerpt?: string;
-  featuredImage?: string;
-  publishedAt: string;
-  author?: string;
-  tags?: string[];
+  createdAt: string;
+  content?: Content;
+  featuredImage?: {
+    url: string;
+  };
+  author: Author;
+  category?: Category[];
 }

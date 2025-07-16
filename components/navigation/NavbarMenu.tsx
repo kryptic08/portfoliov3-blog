@@ -4,7 +4,12 @@ import React from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { User, Mail, Code, BookOpen } from "lucide-react";
+import {
+  User,
+  PenLineIcon,
+  SquareChevronDownIcon,
+  HomeIcon,
+} from "lucide-react";
 import { JetBrains_Mono } from "next/font/google";
 
 const jetbrains = JetBrains_Mono({
@@ -12,32 +17,20 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const transition = {
-  type: "spring",
-  mass: 0.5,
-  damping: 11.5,
-  stiffness: 100,
-  restDelta: 0.001,
-  restSpeed: 0.001,
-};
-
 export const MenuItem = ({
-  setActive,
-  active,
   item,
-  children,
   icon,
   href,
 }: {
-  setActive: (item: string) => void;
-  active: string | null;
+  setActive?: (item: string | false) => void; // Made optional since we won't use it
+  active?: string | false; // Made optional since we won't use it
   item: string;
-  children?: React.ReactNode;
+  children?: React.ReactNode; // Made optional since we won't use it
   icon?: React.ReactNode;
   href: string;
 }) => {
   return (
-    <div onMouseEnter={() => setActive(item)} className="relative ">
+    <div className="relative">
       <Link href={href}>
         <motion.div
           transition={{ duration: 0.3 }}
@@ -48,48 +41,20 @@ export const MenuItem = ({
           <span className="sm:hidden">{icon}</span>
         </motion.div>
       </Link>
-      {active !== null && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={transition}
-        >
-          {active === item && (
-            <div className="absolute top-[100%] left-1/2 transform -translate-x-1/2">
-              <div className="h-[20px] w-full" /> {/* Invisible hover bridge */}
-              <motion.div
-                transition={transition}
-                layoutId="active"
-                className={`${jetbrains.className} bg-gray-950/80 backdrop-blur-[180px] rounded-2xl overflow-hidden border border-white/30`}
-              >
-                <motion.div layout className="w-max h-full p-4">
-                  {children}
-                </motion.div>
-              </motion.div>
-            </div>
-          )}
-        </motion.div>
-      )}
+      {/* Dropdown content removed */}
     </div>
   );
 };
 
 export const Menu = ({
-  setActive,
   children,
 }: {
-  setActive: (item: string | null) => void;
+  setActive?: (item: string | false) => void; // Made optional since we won't use it
   children: React.ReactNode;
 }) => {
   return (
-    <nav
-      onMouseLeave={() => setActive(null)}
-      className="flex items-center justify-between w-full max-w-7xl mx-auto"
-    >
-      <Link
-        href="https://kirbycope.com/"
-        className="mr-4 flex items-center space-x-3"
-      >
+    <nav className="flex items-center justify-between w-full max-w-7xl mx-auto">
+      <Link href="/" className="mr-4 flex items-center space-x-3">
         <div className="relative flex items-center justify-center w-[34px] h-[34px] p-2 bg-transparent rounded-md border border-white/50">
           <Image
             src="/kirby-icon-logo.svg"
@@ -145,7 +110,10 @@ export const ProductItem = ({
   );
 };
 
-export const HoveredLink = ({ children, ...rest }: any) => {
+export const HoveredLink = ({
+  children,
+  ...rest
+}: React.ComponentProps<typeof Link>) => {
   return (
     <Link
       {...rest}
@@ -161,40 +129,21 @@ interface NavbarMenuProps {
 }
 
 const NavbarMenu = ({ className }: NavbarMenuProps) => {
-  const [active, setActive] = React.useState<string | null>(null);
+  // State for active item removed since we don't need dropdown functionality
 
   return (
     <div className={className}>
-      <Menu setActive={setActive}>
+      <Menu>
         <MenuItem
-          item="About"
-          href="#about"
-          icon={<User size={18} />}
+          item="Blogs"
+          href="/blog"
+          icon={<PenLineIcon size={18} />}
         ></MenuItem>
         <MenuItem
-          item="Projects Page"
-          href="https://kirbycope.com/projects"
-          icon={<Code size={18} />}
+          item="Categories"
+          href="/categories"
+          icon={<SquareChevronDownIcon size={18} />}
         ></MenuItem>
-        <MenuItem
-          setActive={setActive}
-          active={active}
-          item="Contact"
-          href="https://kirbycope.com/#contact"
-          icon={<Mail size={18} />}
-        >
-          <div className="flex flex-col space-y-4 p-2">
-            <HoveredLink
-              href="https://www.facebook.com/kirby.cope.37"
-              target="_blank"
-            >
-              Facebook
-            </HoveredLink>
-            <HoveredLink href="https://github.com/kryptic08" target="_blank">
-              GitHub
-            </HoveredLink>
-          </div>
-        </MenuItem>
       </Menu>
     </div>
   );
