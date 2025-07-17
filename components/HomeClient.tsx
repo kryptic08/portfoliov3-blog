@@ -28,13 +28,22 @@ export default function HomeClient({
 }: HomeProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
+    // Check if mobile on mount and resize
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setScrollY(currentScrollY);
-      // Use a more gradual threshold for smoother transition
-      setIsScrolled(currentScrollY > 150);
+      // Simple threshold for mobile, more gradual for desktop
+      setIsScrolled(currentScrollY > (isMobile ? 50 : 150));
     };
 
     // Add throttling for better performance
@@ -50,11 +59,14 @@ export default function HomeClient({
     };
 
     window.addEventListener("scroll", throttledScroll, { passive: true });
-    return () => window.removeEventListener("scroll", throttledScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", throttledScroll);
+      window.removeEventListener("resize", checkMobile);
+    };
+  }, [isMobile]);
 
-  // Calculate smooth opacity based on scroll position
-  const profileOpacity = Math.max(0.2, 1 - scrollY / 300);
+  // Calculate smooth opacity based on scroll position - only for desktop
+  const profileOpacity = isMobile ? 1 : Math.max(0.2, 1 - scrollY / 300);
 
   return (
     <>
@@ -65,7 +77,7 @@ export default function HomeClient({
 
       {/* Bottom Navigation Bar - Same style for mobile and desktop */}
       <div
-        className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-3 sm:p-4 transition-all duration-700 ease-out shadow-2xl ${
+        className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-3 sm:p-4 transition-all duration-700 ease-out shadow-2xl z-50 ${
           isScrolled
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0 pointer-events-none"
@@ -95,19 +107,19 @@ export default function HomeClient({
           <div className="flex items-center gap-2 flex-shrink-0 ml-3">
             {/* Stats - Always visible */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-1 py-1 sm:px-1 sm:py-.5 rounded-full text-[10px] font-medium backdrop-blur-sm border border-white/20">
                 <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
                 <span className="font-bold text-blue-400">
                   {allBlogPosts.length}
                 </span>
-                <span className="hidden sm:inline">Posts</span>
+                <span>Posts</span>
               </span>
-              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-1 py-1 sm:px-1 sm:py-.5 rounded-full text-[10px] font-medium backdrop-blur-sm border border-white/20">
                 <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
                 <span className="font-bold text-green-400">
                   {categories.length}
                 </span>
-                <span className="hidden sm:inline">Categories</span>
+                <span>Categories</span>
               </span>
             </div>
 
@@ -155,28 +167,32 @@ export default function HomeClient({
           {/* Twitter-style profile section (About Me) - Enhanced */}
           <section
             id="about"
-            className="w-full mb-8 bg-black/[.1] dark:bg-white/[.03] rounded-xl overflow-hidden transition-all duration-1000 ease-out border border-gray-800/20"
-            style={{
-              maxHeight: isScrolled ? "80px" : "800px",
-              opacity: profileOpacity,
-              transform: `scale(${isScrolled ? "0.98" : "1"}) translateY(${
-                isScrolled ? "-8px" : "0px"
-              })`,
-            }}
+            className="w-full mb-8 bg-black/[.1] dark:bg-white/[.03] rounded-xl overflow-hidden border border-gray-800/20"
+            style={
+              isMobile
+                ? {}
+                : {
+                    maxHeight: isScrolled ? "80px" : "800px",
+                    opacity: profileOpacity,
+                    transform: `scale(${
+                      isScrolled ? "0.98" : "1"
+                    }) translateY(${isScrolled ? "-8px" : "0px"})`,
+                    transition: "all 1000ms ease-out",
+                  }
+            }
           >
             {/* Clean Cover Image with Smooth Gradient - Mobile 16:9 */}
             <div
-              className="relative w-full transition-all duration-1000 ease-out"
+              className="relative w-full"
               style={{
-                height: isScrolled ? "0px" : "clamp(180px, 25vw, 240px)", // Responsive height
-                opacity: isScrolled ? 0 : 1,
+                height: "clamp(180px, 25vw, 240px)",
               }}
             >
               <Image
                 src="/blue-home-desktop.png"
                 alt="Profile Cover"
                 fill
-                className="object-cover transition-opacity duration-1000 ease-out"
+                className="object-cover"
                 priority
               />
               {/* Smooth gradient overlay for better transition */}
@@ -184,35 +200,26 @@ export default function HomeClient({
             </div>
 
             {/* Enhanced Profile Section */}
-            <div
-              className="px-4 sm:px-6 md:px-8 transition-all duration-1000 ease-out relative"
-              style={{
-                paddingTop: isScrolled ? "8px" : "0px",
-                paddingBottom: isScrolled ? "8px" : "0px",
-              }}
-            >
+            <div className="px-4 sm:px-6 md:px-8 relative">
               {/* Profile Image - positioned to overlap the cover */}
               <div
-                className="relative border-4 border-gray-950 rounded-full inline-block transition-all duration-1000 ease-out z-10"
+                className="relative border-4 border-gray-950 rounded-full inline-block z-10"
                 style={{
-                  width: isScrolled ? "48px" : "clamp(90px, 12vw, 120px)", // Responsive size
-                  height: isScrolled ? "48px" : "clamp(90px, 12vw, 120px)", // Responsive size
-                  marginTop: isScrolled ? "-24px" : "clamp(-45px, -6vw, -60px)", // Responsive margin
-                  marginBottom: isScrolled ? "0px" : "16px",
+                  width: "clamp(90px, 12vw, 120px)",
+                  height: "clamp(90px, 12vw, 120px)",
+                  marginTop: "clamp(-45px, -6vw, -60px)",
+                  marginBottom: "16px",
                 }}
               >
                 <ProfileImage />
               </div>
 
-              {/* Profile Info - hidden when scrolled */}
+              {/* Profile Info */}
               <div
-                className="transition-all duration-1000 ease-out relative z-10"
+                className="relative z-10"
                 style={{
-                  opacity: isScrolled ? 0 : 1,
-                  maxHeight: isScrolled ? "0px" : "500px",
-                  paddingBottom: isScrolled ? "0px" : "24px",
-                  paddingTop: isScrolled ? "0px" : "8px",
-                  transform: `translateY(${isScrolled ? "-20px" : "0px"})`,
+                  paddingBottom: "24px",
+                  paddingTop: "8px",
                 }}
               >
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-2 text-white">
@@ -284,7 +291,7 @@ export default function HomeClient({
           {/* Latest Articles section */}
           <section className="w-full">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold">Latest Posts</h2>
+              <h2 className="text-2xl font-bold text-white">Latest Posts</h2>
               <Link
                 href="/blog"
                 className="text-blue-500 hover:underline flex items-center gap-1"
@@ -327,7 +334,7 @@ export default function HomeClient({
                         />
                       )}
                       <div className="flex flex-col sm:flex-row sm:items-center">
-                        <p className="font-semibold text-sm sm:text-base">
+                        <p className="font-semibold text-sm sm:text-base text-white">
                           {post.author?.name}
                         </p>
                         <span className="hidden sm:inline-block mx-1 text-gray-500">
@@ -341,10 +348,10 @@ export default function HomeClient({
 
                     {/* Post content */}
                     <div>
-                      <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2">
+                      <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2 text-white">
                         {post.title}
                       </h3>
-                      <p className="mb-2 sm:mb-3 opacity-80 text-sm sm:text-base">
+                      <p className="mb-2 sm:mb-3 opacity-80 text-sm sm:text-base text-white/95">
                         {post.excerpt || ""}
                       </p>
 
@@ -463,9 +470,9 @@ export default function HomeClient({
         </main>
 
         {/* Footer */}
-        <footer className="w-full max-w-3xl mx-auto py-6 sm:py-10">
+        <footer className="w-full max-w-3xl mx-auto py-6 sm:py-10 relative z-10">
           <div className="border-t border-gray-800/20 pt-6 sm:pt-8 pb-4">
-            <h2 className="text-lg sm:text-xl font-bold mb-4 text-center">
+            <h2 className="text-lg sm:text-xl font-bold mb-4 text-center text-white">
               Get In Touch
             </h2>
 
@@ -474,27 +481,30 @@ export default function HomeClient({
                 href="https://github.com/kryptic08"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-xs sm:text-sm h-8 sm:h-10 px-4 sm:px-5"
+                className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
               >
-                GitHub
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-500 rounded-full"></div>
+                <span className="text-gray-300">GitHub</span>
               </a>
               <a
                 href="https://www.facebook.com/kirby.cope.37"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-xs sm:text-sm h-8 sm:h-10 px-4 sm:px-5"
+                className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
               >
-                Facebook
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-600 rounded-full"></div>
+                <span className="text-gray-300">Facebook</span>
               </a>
               <a
                 href="mailto:contact@kirbycope.com"
-                className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-xs sm:text-sm h-8 sm:h-10 px-4 sm:px-5"
+                className="inline-flex items-center gap-1 sm:gap-2 bg-gray-900/60 backdrop-blur-md text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium border border-gray-700/50 shadow-lg hover:bg-gray-800/70 transition-all"
               >
-                Email
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full"></div>
+                <span className="text-gray-300">Email</span>
               </a>
             </div>
 
-            <p className="text-center opacity-70 text-xs sm:text-sm">
+            <p className="text-white text-center opacity-70 text-xs sm:text-sm">
               © {new Date().getFullYear()} Kirby Cope. All rights reserved.
             </p>
           </div>

@@ -188,91 +188,74 @@ export default async function CategoryPage({
             <Link
               href={getCategoryPostUrl(slug, post.slug)}
               key={post.id}
-              className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden"
+              className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden group"
             >
-              {/* Featured Image */}
-              {post.featuredImage && (
-                <div className="relative h-48 w-full">
-                  <Image
-                    src={post.featuredImage.url}
-                    alt={post.title}
-                    fill
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                </div>
-              )}
-
-              {/* Content */}
-              <div className="p-4">
-                <h2 className="text-lg font-bold mb-3 line-clamp-2 leading-tight">
-                  {post.title}
-                </h2>
-
-                {post.excerpt && (
-                  <p className="text-gray-400 mb-4 text-sm line-clamp-2 leading-relaxed">
-                    {post.excerpt}
-                  </p>
-                )}
-
-                {/* Author and Date */}
-                <div className="flex items-center gap-3 mb-3">
-                  {post.author?.photo && (
+              <div className="flex flex-col h-full">
+                {/* Featured Image */}
+                {post.featuredImage && (
+                  <div className="relative h-48 overflow-hidden">
                     <Image
-                      src={post.author.photo.url}
-                      alt={post.author.name || "Author"}
-                      width={32}
-                      height={32}
-                      className="rounded-full border-2 border-gray-800/20"
+                      src={post.featuredImage.url}
+                      alt={post.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                  )}
-                  <div>
-                    <p className="font-medium text-sm">{post.author?.name}</p>
-                    <time
-                      dateTime={post.createdAt}
-                      className="text-gray-400 text-xs"
-                    >
-                      {new Date(post.createdAt).toLocaleDateString()}
-                    </time>
-                  </div>
-                </div>
-
-                {/* Categories */}
-                {post.category && post.category.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-4">
-                    {post.category.slice(0, 3).map((cat) => (
-                      <span
-                        key={cat.slug}
-                        className={`inline-block px-2 py-1 rounded-full text-xs backdrop-blur-sm border ${
-                          cat.slug === slug
-                            ? "bg-blue-500/20 text-blue-400 border-blue-500/30"
-                            : "bg-white/10 text-white border-white/20"
-                        }`}
-                      >
-                        {cat.name}
-                      </span>
-                    ))}
                   </div>
                 )}
 
-                {/* Read Article Button */}
-                <div className="flex justify-end">
-                  <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-sm backdrop-blur-sm bg-white/10 px-3 py-1 rounded-full border border-white/20">
-                    Read Article
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 5l7 7-7 7"
-                      />
-                    </svg>
-                  </span>
+                {/* Content */}
+                <div className="p-5 flex-grow flex flex-col bg-black/20 backdrop-blur-md border-t border-white/10">
+                  <h2 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors">
+                    {post.title}
+                  </h2>
+
+                  {post.excerpt && (
+                    <p className="text-gray-300 mb-4 text-sm line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                  )}
+
+                  {/* Categories */}
+                  {post.category && post.category.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-4">
+                      {post.category.slice(0, 2).map((cat) => (
+                        <span
+                          key={cat.slug}
+                          className={`inline-block px-2 py-1 rounded-full text-xs backdrop-blur-sm border ${
+                            cat.slug === slug
+                              ? "bg-blue-500/20 text-blue-400 border-blue-400/30"
+                              : "bg-white/10 text-white border-white/20"
+                          }`}
+                        >
+                          {cat.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Author and Date */}
+                  <div className="mt-auto flex items-center justify-between pt-4 border-t border-white/10">
+                    <div className="flex items-center gap-2">
+                      {post.author?.photo && (
+                        <Image
+                          src={post.author.photo.url}
+                          alt={post.author.name || "Author"}
+                          width={24}
+                          height={24}
+                          className="rounded-full border border-white/20"
+                        />
+                      )}
+                      <div className="text-xs text-gray-300">
+                        <p className="font-medium">{post.author?.name}</p>
+                        <time dateTime={post.createdAt}>
+                          {new Date(post.createdAt).toLocaleDateString()}
+                        </time>
+                      </div>
+                    </div>
+                    <span className="text-blue-400 text-sm group-hover:underline font-medium">
+                      Read →
+                    </span>
+                  </div>
                 </div>
               </div>
             </Link>
