@@ -7,7 +7,6 @@ import { getBlogPostUrl } from "@/utils/urls";
 import { Metadata } from "next";
 import CategoryFilter from "@/components/filters/CategoryFilter";
 import SortFilter from "@/components/filters/SortFilter";
-import { ChevronDown } from "lucide-react";
 
 // Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
@@ -60,106 +59,6 @@ interface Category {
   slug: string;
 }
 
-// Client component for filter dropdowns
-function CategoryFilterDropdown({
-  categories,
-  selectedCategory,
-}: {
-  categories: Category[];
-  selectedCategory: string | null;
-}) {
-  return (
-    <div className="relative group">
-      <div className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-all duration-200 shadow-lg cursor-pointer">
-        <span className="text-sm font-medium text-white/90">
-          {selectedCategory
-            ? categories.find((cat) => cat.slug === selectedCategory)?.name ||
-              "All Categories"
-            : "All Categories"}
-        </span>
-        <ChevronDown
-          size={16}
-          className="transition-transform text-white/70 group-hover:rotate-180"
-        />
-      </div>
-
-      <div className="absolute top-full left-0 mt-2 w-48 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl z-50 max-h-60 overflow-y-auto opacity-0 group-hover:opacity-100 transition-all duration-200">
-        <Link
-          href="/blog"
-          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
-            !selectedCategory ? "text-blue-400 bg-white/5" : "text-white/90"
-          }`}
-        >
-          All Categories
-        </Link>
-
-        {categories.map((category) => (
-          <Link
-            key={category.slug}
-            href={`/blog?category=${category.slug}`}
-            className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
-              selectedCategory === category.slug
-                ? "text-blue-400 bg-white/5"
-                : "text-white/90"
-            }`}
-          >
-            {category.name}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SortFilterDropdown({
-  sortOrder,
-  selectedCategory,
-}: {
-  sortOrder: string;
-  selectedCategory: string | null;
-}) {
-  const baseUrl = selectedCategory
-    ? `/blog?category=${selectedCategory}`
-    : "/blog";
-
-  return (
-    <div className="relative group">
-      <div className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-all duration-200 shadow-lg cursor-pointer">
-        <span className="text-sm font-medium text-white/90">
-          {sortOrder === "oldest" ? "Oldest" : "Recent"}
-        </span>
-        <ChevronDown
-          size={16}
-          className="transition-transform text-white/70 group-hover:rotate-180"
-        />
-      </div>
-
-      <div className="absolute top-full left-0 mt-2 w-32 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl z-50 opacity-0 group-hover:opacity-100 transition-all duration-200">
-        <Link
-          href={baseUrl}
-          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
-            sortOrder !== "oldest"
-              ? "text-blue-400 bg-white/5"
-              : "text-white/90"
-          }`}
-        >
-          Recent
-        </Link>
-        <Link
-          href={`${baseUrl}${selectedCategory ? "&" : "?"}sort=oldest`}
-          className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
-            sortOrder === "oldest"
-              ? "text-blue-400 bg-white/5"
-              : "text-white/90"
-          }`}
-        >
-          Oldest
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const resolvedSearchParams = await searchParams;
   const categoryFilter = resolvedSearchParams.category as string | undefined;
@@ -167,7 +66,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
   // Fetch all posts and categories with better error handling
   let allPosts: BlogPost[] = [];
-  let categories: any[] = [];
+  let categories: Category[] = [];
 
   try {
     const [postsResult, categoriesResult] = await Promise.allSettled([
