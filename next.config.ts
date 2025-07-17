@@ -35,7 +35,16 @@ const nextConfig: NextConfig = {
 
   // Optimize build for Cloudflare Pages
   experimental: {
-    // Remove outputFileTracingExcludes from experimental
+    // Disable webpack build cache to prevent large cache files
+    webpackBuildWorker: false,
+  },
+
+  // Optimize webpack configuration
+  webpack: (config, { isServer }) => {
+    // Disable caching for Cloudflare Pages builds
+    config.cache = false;
+    
+    return config;
   },
 
   // Move outputFileTracingExcludes to root level
@@ -44,8 +53,20 @@ const nextConfig: NextConfig = {
       'node_modules/@swc/core-linux-x64-gnu',
       'node_modules/@swc/core-linux-x64-musl',
       'node_modules/@esbuild/linux-x64',
+      'node_modules/@next/swc-*',
+      'node_modules/sharp',
+      'node_modules/@img/sharp-*',
+      'node_modules/lightningcss-*',
+      'node_modules/@tailwindcss/oxide-*',
     ],
   },
+
+  // Disable some features to reduce build size
+  poweredByHeader: false,
+  compress: true,
+  
+  // Optimize for serverless/edge
+  output: 'standalone',
 };
 
 export default nextConfig;

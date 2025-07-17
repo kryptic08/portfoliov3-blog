@@ -39,7 +39,7 @@ export async function getPosts(): Promise<BlogPost[]> {
     return posts || [];
   } catch (error) {
     console.error("Error fetching posts:", error);
-    // In production, you might want to return cached data or empty array
+    // Return empty array for edge runtime compatibility
     return [];
   }
 }
