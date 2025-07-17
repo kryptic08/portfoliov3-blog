@@ -4,14 +4,19 @@ import Image from "next/image";
 import { getPosts, getCategories } from "@/services/hygraph";
 import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
-import { ChevronDown } from "lucide-react";
 import { Metadata } from "next";
+import CategoryFilter from "@/components/filters/CategoryFilter";
+import SortFilter from "@/components/filters/SortFilter";
+import { ChevronDown } from "lucide-react";
 
 // Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
 
+// Add revalidation for production
+export const revalidate = 60; // Revalidate every minute
+
 export const metadata: Metadata = {
-  title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+  title: "All Blog Posts",
   description:
     "Explore all blog posts covering the latest in technology, programming, web development, and software engineering. Stay updated with cutting-edge tech trends and professional insights.",
   keywords: [
@@ -23,7 +28,7 @@ export const metadata: Metadata = {
     "coding tutorials",
   ],
   openGraph: {
-    title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+    title: "All Blog Posts",
     description:
       "Explore all blog posts covering the latest in technology, programming, web development, and software engineering.",
     url: "/blog",
@@ -39,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "All Blog Posts | Latest Tech Articles & Programming Insights",
+    title: "All Blog Posts",
     description:
       "Explore all blog posts covering the latest in technology, programming, web development, and software engineering.",
     images: ["/og-image.png"],
@@ -56,7 +61,7 @@ interface Category {
 }
 
 // Client component for filter dropdowns
-function CategoryFilter({
+function CategoryFilterDropdown({
   categories,
   selectedCategory,
 }: {
@@ -106,7 +111,7 @@ function CategoryFilter({
   );
 }
 
-function SortFilter({
+function SortFilterDropdown({
   sortOrder,
   selectedCategory,
 }: {
@@ -160,11 +165,30 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   const categoryFilter = resolvedSearchParams.category as string | undefined;
   const sortOrder = resolvedSearchParams.sort as string | undefined;
 
-  // Fetch all posts and categories
-  const [allPosts, categories] = await Promise.all([
-    getPosts(),
-    getCategories(),
-  ]);
+  // Fetch all posts and categories with better error handling
+  let allPosts: BlogPost[] = [];
+  let categories: any[] = [];
+
+  try {
+    const [postsResult, categoriesResult] = await Promise.allSettled([
+      getPosts(),
+      getCategories(),
+    ]);
+
+    if (postsResult.status === "fulfilled") {
+      allPosts = postsResult.value;
+    } else {
+      console.error("Failed to fetch posts:", postsResult.reason);
+    }
+
+    if (categoriesResult.status === "fulfilled") {
+      categories = categoriesResult.value;
+    } else {
+      console.error("Failed to fetch categories:", categoriesResult.reason);
+    }
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
 
   // Filter posts by category if selected
   const filteredPosts = categoryFilter
@@ -213,17 +237,27 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             </div>
           </div>
 
-          {filteredAndSortedPosts.length === 0 ? (
+          {/* Show loading state if no data */}
+          {allPosts.length === 0 ? (
             <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
               <p className="text-xl opacity-70">
                 {categoryFilter
                   ? `No blog posts found in this category.`
-                  : "No blog posts available at the moment."}
+                  : "Loading blog posts..."}
               </p>
               <p className="mt-2">
                 {categoryFilter
                   ? "Try selecting a different category or view all posts."
-                  : "Check back soon for new content!"}
+                  : "If this persists, there may be an issue with the content API."}
+              </p>
+            </div>
+          ) : filteredAndSortedPosts.length === 0 ? (
+            <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
+              <p className="text-xl opacity-70">
+                No blog posts found in this category.
+              </p>
+              <p className="mt-2">
+                Try selecting a different category or view all posts.
               </p>
             </div>
           ) : (

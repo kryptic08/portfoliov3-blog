@@ -1,76 +1,284 @@
+"use client";
 import Image from "next/image";
 import { format } from "date-fns";
 import { BlogPost as BlogPostType } from "@/types/blog";
+import { useState, useEffect } from "react";
+import {
+  Share2,
+  Check,
+  Link2,
+  Facebook,
+  Twitter,
+  Linkedin,
+} from "lucide-react";
 
 interface BlogPostProps {
   post: BlogPostType;
 }
 
 const BlogPost = ({ post }: BlogPostProps) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > 200);
+    };
+
+    let ticking = false;
+    const throttledScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", throttledScroll, { passive: true });
+    return () => window.removeEventListener("scroll", throttledScroll);
+  }, []);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy: ", err);
+    }
+  };
+
+  const shareToFacebook = () => {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(
+      `${post.title} - ${post.excerpt || "Check out this amazing article!"}`
+    );
+    window.open(
+      `https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`,
+      "_blank"
+    );
+  };
+
+  const shareToTwitter = () => {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(
+      `${post.title}\n\n${
+        post.excerpt || "Check out this amazing article!"
+      }\n\n`
+    );
+    window.open(
+      `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
+      "_blank"
+    );
+  };
+
+  const shareToLinkedIn = () => {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent(post.title);
+    const summary = encodeURIComponent(
+      post.excerpt || "Check out this amazing article!"
+    );
+    window.open(
+      `https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}&summary=${summary}`,
+      "_blank"
+    );
+  };
+
   if (!post) return <div>Post not found</div>;
 
   return (
-    <article className="max-w-4xl mx-auto px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
+    <>
+      <article className="max-w-4xl mx-auto px-4 py-8">
+        <header className="mb-8">
+          <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
 
-        {post.category && post.category.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {post.category.map((cat) => (
-              <span
-                key={cat.slug}
-                className="inline-block bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full text-sm"
-              >
-                {cat.name}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {post.excerpt && (
-          <p className="text-lg text-gray-600 mb-4">{post.excerpt}</p>
-        )}
-
-        <div className="flex items-center text-sm text-gray-500 mb-6">
-          {post.author && (
-            <div className="flex items-center mr-6">
-              {post.author.photo && (
-                <div className="mr-2 relative h-10 w-10 overflow-hidden rounded-full">
-                  <Image
-                    src={post.author.photo.url}
-                    alt={post.author.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              )}
-              <span>{post.author.name}</span>
+          {post.category && post.category.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {post.category.map((cat) => (
+                <span
+                  key={cat.slug}
+                  className="inline-block bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full text-sm"
+                >
+                  {cat.name}
+                </span>
+              ))}
             </div>
           )}
 
-          <time dateTime={post.createdAt}>
-            {format(new Date(post.createdAt), "MMMM d, yyyy")}
-          </time>
-        </div>
-      </header>
+          {post.excerpt && (
+            <p className="text-lg text-gray-300 mb-4">{post.excerpt}</p>
+          )}
 
-      {post.featuredImage && (
-        <div className="relative w-full h-[400px] mb-8">
-          <Image
-            src={post.featuredImage.url}
-            alt={post.title}
-            fill
-            className="object-cover rounded-lg"
-            priority
-          />
-        </div>
-      )}
+          <div className="flex items-center text-sm text-gray-500 mb-6">
+            {post.author && (
+              <div className="flex items-center mr-4">
+                {post.author.photo && (
+                  <div className=" mr-2 relative h-10 w-10 overflow-hidden rounded-full">
+                    <Image
+                      src={post.author.photo.url}
+                      alt={post.author.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <span className="pl-3 text-gray-300">{post.author.name}</span>
+              </div>
+            )}
 
+            <time dateTime={post.createdAt}>
+              {format(new Date(post.createdAt), "MMMM d, yyyy")}
+            </time>
+          </div>
+        </header>
+
+        {post.featuredImage && (
+          <div className="relative w-full mb-8">
+            <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] md:aspect-[16/9]">
+              <Image
+                src={post.featuredImage.url}
+                alt={post.title}
+                fill
+                className="object-contain sm:object-cover rounded-lg"
+                priority
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          className="prose prose-lg prose-invert max-w-none 
+                     prose-headings:text-white prose-headings:font-bold prose-headings:leading-tight
+                     prose-h1:text-4xl prose-h1:mb-6 prose-h1:mt-10 prose-h1:font-extrabold
+                     prose-h2:text-3xl prose-h2:mb-4 prose-h2:mt-8 prose-h2:font-bold
+                     prose-h3:text-2xl prose-h3:mb-3 prose-h3:mt-6 prose-h3:font-semibold
+                     prose-h4:text-xl prose-h4:mb-2 prose-h4:mt-5 prose-h4:font-medium
+                     prose-h5:text-lg prose-h5:mb-2 prose-h5:mt-4 prose-h5:font-medium
+                     prose-h6:text-base prose-h6:mb-2 prose-h6:mt-3 prose-h6:font-medium
+                     prose-p:text-gray-300 prose-p:leading-relaxed prose-p:mb-6 prose-p:text-base prose-p:mt-0 prose-p:text-justify
+                     prose-strong:text-white prose-strong:font-extrabold
+                     prose-em:text-gray-200 prose-em:italic
+                     prose-blockquote:border-l-4 prose-blockquote:border-blue-500 
+                     prose-blockquote:pl-6 prose-blockquote:pr-4 prose-blockquote:py-4 prose-blockquote:my-6
+                     prose-blockquote:italic prose-blockquote:text-gray-300 prose-blockquote:bg-gray-800/30
+                     prose-blockquote:rounded-r-lg prose-blockquote:text-lg prose-blockquote:font-medium
+                     prose-ul:text-gray-300 prose-ul:mb-6 prose-ul:pl-6 prose-ul:mt-4
+                     prose-ol:text-gray-300 prose-ol:mb-6 prose-ol:pl-6 prose-ol:mt-4
+                     prose-li:mb-2 prose-li:leading-relaxed prose-li:text-base prose-li:text-justify
+                     prose-a:text-blue-400 prose-a:hover:text-blue-300 prose-a:no-underline hover:prose-a:underline
+                     prose-code:bg-gray-800 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:text-sm prose-code:text-gray-200
+                     prose-pre:bg-gray-800 prose-pre:border prose-pre:border-gray-700 prose-pre:rounded-lg prose-pre:p-4 prose-pre:my-6
+                     prose-img:rounded-lg prose-img:shadow-lg prose-img:my-8
+                     prose-hr:border-gray-700 prose-hr:my-8
+                     [&_h1]:text-4xl [&_h1]:font-extrabold [&_h1]:text-white [&_h1]:mb-6 [&_h1]:mt-10
+                     [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mb-4 [&_h2]:mt-8
+                     [&_h3]:text-2xl [&_h3]:font-semibold [&_h3]:text-white [&_h3]:mb-3 [&_h3]:mt-6
+                     [&_h4]:text-xl [&_h4]:font-medium [&_h4]:text-white [&_h4]:mb-2 [&_h4]:mt-5
+                     [&_h5]:text-lg [&_h5]:font-medium [&_h5]:text-white [&_h5]:mb-2 [&_h5]:mt-4
+                     [&_h6]:text-base [&_h6]:font-medium [&_h6]:text-white [&_h6]:mb-2 [&_h6]:mt-3
+                     [&_p]:text-gray-300 [&_p]:leading-relaxed [&_p]:mb-6 [&_p]:text-base [&_p]:mt-0 [&_p]:text-justify
+                     [&_strong]:text-white [&_strong]:font-extrabold
+                     [&_b]:text-white [&_b]:font-extrabold
+                     [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:pl-6 [&_blockquote]:pr-4 
+                     [&_blockquote]:py-4 [&_blockquote]:my-6 [&_blockquote]:italic [&_blockquote]:text-gray-300 
+                     [&_blockquote]:bg-gray-800/30 [&_blockquote]:rounded-r-lg [&_blockquote]:text-lg 
+                     [&_blockquote]:font-medium [&_blockquote]:shadow-sm [&_blockquote]:text-justify
+                     [&_blockquote_p]:mb-0 [&_blockquote_p]:text-gray-300 [&_blockquote_p]:text-justify
+                     [&_li]:text-justify"
+          dangerouslySetInnerHTML={{ __html: post.content?.html || "" }}
+        />
+      </article>
+
+      {/* Bottom Navigation Bar */}
       <div
-        className="prose prose-lg max-w-none"
-        dangerouslySetInnerHTML={{ __html: post.content?.html || "" }}
-      />
-    </article>
+        className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-3 sm:p-4 transition-all duration-700 ease-out shadow-2xl ${
+          isScrolled
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          {/* Post Info */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {post.author?.photo && (
+              <div className="w-8 h-8 sm:w-10 sm:h-10 border-2 border-white/20 rounded-full overflow-hidden flex-shrink-0">
+                <Image
+                  src={post.author.photo.url}
+                  alt={post.author.name}
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-white/90 truncate">
+                {post.title}
+              </h3>
+              <div className="flex items-center gap-2 text-xs text-white/70">
+                <span>{post.author?.name}</span>
+                <span>•</span>
+                <time dateTime={post.createdAt}>
+                  {format(new Date(post.createdAt), "MMM d, yyyy")}
+                </time>
+              </div>
+            </div>
+          </div>
+
+          {/* Share Buttons */}
+          <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+            {/* Copy Link Button */}
+            <button
+              onClick={handleCopyLink}
+              className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3 h-3" />
+                  <span className="hidden sm:inline text-xs">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3 h-3" />
+                  <span className="hidden sm:inline text-xs">Copy</span>
+                </>
+              )}
+            </button>
+
+            {/* Facebook Share */}
+            <button
+              onClick={shareToFacebook}
+              className="inline-flex items-center gap-1 bg-blue-600/20 text-blue-400 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-400/20 hover:bg-blue-600/30 transition-all"
+            >
+              <Facebook className="w-3 h-3" />
+              <span className="hidden sm:inline text-xs">Facebook</span>
+            </button>
+
+            {/* Twitter Share */}
+            <button
+              onClick={shareToTwitter}
+              className="inline-flex items-center gap-1 bg-sky-500/20 text-sky-400 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-sky-400/20 hover:bg-sky-500/30 transition-all"
+            >
+              <Twitter className="w-3 h-3" />
+              <span className="hidden sm:inline text-xs">Twitter</span>
+            </button>
+
+            {/* LinkedIn Share */}
+            <button
+              onClick={shareToLinkedIn}
+              className="inline-flex items-center gap-1 bg-blue-800/20 text-blue-300 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-300/20 hover:bg-blue-800/30 transition-all"
+            >
+              <Linkedin className="w-3 h-3" />
+              <span className="hidden sm:inline text-xs">LinkedIn</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
   );
 };
 

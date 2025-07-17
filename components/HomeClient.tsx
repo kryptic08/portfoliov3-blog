@@ -64,128 +64,91 @@ export default function HomeClient({
         <NavbarMenu />
       </div>
 
-      {/* Mobile Collapsed Profile Bar - appears below navbar on mobile */}
+      {/* Bottom Navigation Bar - Same style for mobile and desktop */}
       <div
-        className={`fixed top-[65px] left-0 right-0 w-full bg-white/5 backdrop-blur-xl border-b border-white/10 p-3 px-4 sm:px-6 z-40 transition-all duration-700 ease-out md:hidden ${
-          isScrolled
-            ? "translate-y-0 opacity-100"
-            : "-translate-y-full opacity-0 pointer-events-none"
-        }`}
-        style={{
-          opacity: bottomBarOpacity,
-          transform: `translateY(${isScrolled ? "0" : "-100%"})`,
-        }}
-      >
-        <div className="flex items-center justify-between max-w-full mx-auto">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 border-2 border-white/20 rounded-full overflow-hidden">
-              <ProfileImage />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold flex items-center gap-1 text-white/90">
-                Kirby Cope <Verified className="w-3 h-3 text-blue-400" />
-              </h3>
-              <p className="text-xs text-white/70">@kirbycope</p>
-            </div>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
-              <span className="font-bold text-blue-400">
-                {allBlogPosts.length}
-              </span>
-              Posts
-            </span>
-            <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
-              <span className="font-bold text-green-400">
-                {categories.length}
-              </span>
-              Categories
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Bar for Desktop - Rounded and not stuck to bottom */}
-      <div
-        className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-4 transition-all duration-700 ease-out hidden md:block shadow-2xl ${
+        className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-3 sm:p-4 transition-all duration-700 ease-out shadow-2xl ${
           isScrolled
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
-        style={{
-          opacity: bottomBarOpacity,
-          transform: `translateY(${isScrolled ? "0" : "100%"})`,
-        }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 border-2 border-white/20 rounded-full overflow-hidden">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          {/* Profile Info */}
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 border-2 border-white/20 rounded-full overflow-hidden flex-shrink-0">
               <ProfileImage />
             </div>
-            <div>
-              <h3 className="text-sm font-bold flex items-center gap-1 text-white/90">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-white/90 truncate flex items-center gap-1">
                 Kirby Cope <Verified className="w-3 h-3 text-blue-400" />
               </h3>
-              <p className="text-xs text-white/70">@kirbycope</p>
+              <div className="flex items-center gap-2 text-xs text-white/70">
+                <span>@kirbycope</span>
+                <span className="hidden sm:inline">•</span>
+                <span className="hidden sm:inline">
+                  {allBlogPosts.length} Posts
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Stats chips */}
-            <div className="flex gap-2">
-              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
-                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+          {/* Mobile: Only Stats - Desktop: Stats and Social Links */}
+          <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+            {/* Stats - Always visible */}
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
                 <span className="font-bold text-blue-400">
                   {allBlogPosts.length}
                 </span>
-                Posts
+                <span className="hidden sm:inline">Posts</span>
               </span>
-              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
-                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+              <span className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+                <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
                 <span className="font-bold text-green-400">
                   {categories.length}
                 </span>
-                Categories
+                <span className="hidden sm:inline">Categories</span>
               </span>
             </div>
 
-            {/* Social media links */}
-            <div className="flex gap-2">
+            {/* Social Links - Desktop only */}
+            <div className="hidden sm:flex items-center gap-2">
               <a
                 href="https://github.com/kryptic08"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+                className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
               >
-                <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-                GitHub
+                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                <span>GitHub</span>
               </a>
               <a
                 href="https://www.facebook.com/kirby.cope.37"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+                className="inline-flex items-center gap-1 bg-blue-600/20 text-blue-400 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-blue-400/20 hover:bg-blue-600/30 transition-all"
               >
-                <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                Facebook
+                <div className="w-1.5 h-1.5 bg-blue-600 rounded-full"></div>
+                <span>Facebook</span>
               </a>
               <a
                 href="mailto:contact@kirbycope.com"
-                className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+                className="inline-flex items-center gap-1 bg-red-500/20 text-red-400 px-2 py-1.5 rounded-full text-xs font-medium backdrop-blur-sm border border-red-400/20 hover:bg-red-500/30 transition-all"
               >
-                <div className="w-2 h-2 bg-red-400 rounded-full"></div>
-                Email
+                <div className="w-1.5 h-1.5 bg-red-400 rounded-full"></div>
+                <span>Email</span>
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main content with padding to account for fixed navbar and mobile collapsed bar */}
+      {/* Main content with padding to account for fixed navbar */}
       <div
         className="grid grid-rows-[1fr_auto] min-h-screen p-4 pb-16 sm:pb-20 gap-6 sm:gap-8 sm:p-20 font-mono bg-gray-950 transition-all duration-700 ease-out"
         style={{
-          paddingTop: isScrolled ? "140px" : "90px", // Adjust for mobile collapsed bar
+          paddingTop: "90px", // Only top navbar padding
           paddingBottom: isScrolled ? "120px" : "80px", // Adjust for rounded bottom bar
         }}
       >

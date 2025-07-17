@@ -7,7 +7,7 @@ import { getCategoryUrl } from "@/utils/urls";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Blog Categories | Explore Topics & Tech Subjects",
+  title: "Blog Categories",
   description:
     "Browse all blog categories covering technology, programming, web development, software engineering, and more. Find articles organized by your interests.",
   keywords: [
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "technology categories",
   ],
   openGraph: {
-    title: "Blog Categories | Explore Topics & Tech Subjects",
+    title: "Blog Categories",
     description:
       "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
     url: "/categories",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog Categories | Explore Topics & Tech Subjects",
+    title: "Blog Categories",
     description:
       "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
     images: ["/og-image.png"],

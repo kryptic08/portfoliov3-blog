@@ -2,6 +2,9 @@ import { gql } from "graphql-request";
 import { hygraph } from "./hygraph-client";
 import { BlogPost } from "@/types/blog";
 
+// Add revalidation for Next.js caching
+const REVALIDATE_TIME = 60; // 1 minute
+
 export async function getPosts(): Promise<BlogPost[]> {
   const query = gql`
     query Posts {
@@ -11,6 +14,7 @@ export async function getPosts(): Promise<BlogPost[]> {
         slug
         excerpt
         createdAt
+        updatedAt
         featuredImage {
           url
         }
@@ -27,6 +31,7 @@ export async function getPosts(): Promise<BlogPost[]> {
       }
     }
   `;
+  
   try {
     console.log("Fetching posts from Hygraph...");
     const { posts }: { posts: BlogPost[] } = await hygraph.request(query);
@@ -34,6 +39,7 @@ export async function getPosts(): Promise<BlogPost[]> {
     return posts || [];
   } catch (error) {
     console.error("Error fetching posts:", error);
+    // In production, you might want to return cached data or empty array
     return [];
   }
 }
@@ -47,6 +53,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
         slug
         excerpt
         createdAt
+        updatedAt
         content {
           html
         }
@@ -66,13 +73,14 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
       }
     }
   `;
+  
   try {
     console.log(`Fetching post with slug "${slug}"...`);
     const { post }: { post: BlogPost } = await hygraph.request(query, { slug });
     if (!post) {
       console.log(`No post found with slug "${slug}"`);
     }
-    return post;
+    return post || null;
   } catch (error) {
     console.error(`Error fetching post with slug ${slug}:`, error);
     return null;
@@ -82,7 +90,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 export async function getCategories() {
   const query = gql`
     query Categories {
-      categories {
+      categories(orderBy: name_ASC) {
         id
         name
         slug
@@ -92,6 +100,7 @@ export async function getCategories() {
       }
     }
   `;
+  
   try {
     console.log("Fetching categories...");
     const { categories }: { categories: any[] } = await hygraph.request(query);
@@ -106,12 +115,16 @@ export async function getCategories() {
 export async function getPostsByCategory(categorySlug: string) {
   const query = gql`
     query GetPostsByCategory($categorySlug: String!) {
-      posts(where: { category_some: { slug: $categorySlug } }) {
+      posts(
+        where: { category_some: { slug: $categorySlug } }
+        orderBy: createdAt_DESC
+      ) {
         id
         title
         slug
         excerpt
         createdAt
+        updatedAt
         featuredImage {
           url
         }
@@ -144,7 +157,7 @@ export async function getPostsByCategory(categorySlug: string) {
 export async function getCategoriesWithPostCount() {
   const query = gql`
     query CategoriesWithPostCount {
-      categories {
+      categories(orderBy: name_ASC) {
         id
         name
         slug
@@ -159,6 +172,7 @@ export async function getCategoriesWithPostCount() {
       }
     }
   `;
+  
   try {
     console.log("Fetching categories with post count...");
     const { categories, posts }: { categories: any[]; posts: any[] } = await hygraph.request(query);
@@ -184,5 +198,24 @@ export async function getCategoriesWithPostCount() {
   } catch (error) {
     console.error("Error fetching categories with post count:", error);
     return [];
+  }
+}
+
+// Add a utility function to test the API connection
+export async function testHygraphConnection() {
+  const query = gql`
+    query TestConnection {
+      __typename
+    }
+  `;
+  
+  try {
+    console.log("Testing Hygraph connection...");
+    const result = await hygraph.request(query);
+    console.log("Hygraph connection successful:", result);
+    return true;
+  } catch (error) {
+    console.error("Hygraph connection failed:", error);
+    return false;
   }
 }
