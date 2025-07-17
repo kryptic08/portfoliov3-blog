@@ -6,9 +6,10 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
 
-// Remove Edge Runtime configuration to keep blog posts statically generated
-// This provides better performance and SEO for individual blog posts
-// export const runtime = "edge";
+export const runtime = "edge";
+
+// Add revalidation for production
+export const revalidate = 60; // Revalidate every minute
 
 export async function generateMetadata({
   params,
@@ -74,27 +75,6 @@ export async function generateMetadata({
       creator: `@${authorName.toLowerCase().replace(/\s+/g, "")}`,
     },
   };
-}
-
-export async function generateStaticParams() {
-  const posts = await getPosts();
-
-  // Generate params for each post with their category
-  const params = [];
-
-  for (const post of posts) {
-    if (post.category && post.category.length > 0) {
-      // For each category of the post, create a param
-      for (const category of post.category) {
-        params.push({
-          categoryslug: category.slug,
-          postslug: post.slug,
-        });
-      }
-    }
-  }
-
-  return params;
 }
 
 export default async function BlogPostPage({

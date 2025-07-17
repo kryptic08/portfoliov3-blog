@@ -1,6 +1,8 @@
 import { getPosts, getCategories } from "@/services/hygraph";
 import HomeClient from "@/components/HomeClient";
 
+export const runtime = "edge";
+
 export default async function Home() {
   // Get all posts but only display a limited number on the homepage
   const allBlogPosts = await getPosts();
