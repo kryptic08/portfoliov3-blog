@@ -11,7 +11,8 @@ const ProfileImage = () => {
         fill
         sizes="(max-width: 768px) 96px, 128px"
         priority
-        className="object-cover"
+        className="object-cover pointer-events-none"
+        draggable={false}
       />
     </div>
   );

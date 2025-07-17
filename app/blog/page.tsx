@@ -176,8 +176,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                           src={featuredPost.featuredImage.url}
                           alt={featuredPost.title}
                           fill
-                          className="object-cover"
+                          className="object-cover pointer-events-none"
                           priority
+                          draggable={false}
                         />
                       )}
                       {/* Enhanced gradient overlay for better mobile readability */}
@@ -210,7 +211,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                   alt={featuredPost.author.name || "Author"}
                                   width={32}
                                   height={32}
-                                  className="sm:w-12 sm:h-12 rounded-full border-2 border-white/20 flex-shrink-0"
+                                  className="sm:w-12 sm:h-12 rounded-full border-2 border-white/20 flex-shrink-0 pointer-events-none"
+                                  draggable={false}
                                 />
                               )}
                               <div className="min-w-0">
@@ -289,7 +291,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                 src={post.featuredImage.url}
                                 alt={post.title}
                                 fill
-                                className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                className="object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+                                draggable={false}
                               />
                             </div>
                           )}
@@ -326,7 +329,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                     alt={post.author.name || "Author"}
                                     width={24}
                                     height={24}
-                                    className="rounded-full border border-white/20"
+                                    className="rounded-full border border-white/20 pointer-events-none"
+                                    draggable={false}
                                   />
                                 )}
                                 <div className="text-xs text-gray-300">

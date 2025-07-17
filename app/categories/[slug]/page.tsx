@@ -198,7 +198,8 @@ export default async function CategoryPage({
                       src={post.featuredImage.url}
                       alt={post.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+                      draggable={false}
                     />
                   </div>
                 )}
@@ -242,7 +243,8 @@ export default async function CategoryPage({
                           alt={post.author.name || "Author"}
                           width={24}
                           height={24}
-                          className="rounded-full border border-white/20"
+                          className="rounded-full border border-white/20 pointer-events-none"
+                          draggable={false}
                         />
                       )}
                       <div className="text-xs text-gray-300">
@@ -283,7 +285,8 @@ export default async function CategoryPage({
                           src={post.featuredImage.url}
                           alt={post.title}
                           fill
-                          className="object-cover"
+                          className="object-cover pointer-events-none"
+                          draggable={false}
                         />
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/20 to-black/50"></div>
                       </div>
@@ -304,7 +307,8 @@ export default async function CategoryPage({
                               alt={post.author.name || "Author"}
                               width={16}
                               height={16}
-                              className="rounded-full"
+                              className="rounded-full pointer-events-none"
+                              draggable={false}
                             />
                           )}
                           <div className="text-xs">
@@ -337,7 +341,8 @@ export default async function CategoryPage({
                           src={post.featuredImage.url}
                           alt={post.title}
                           fill
-                          className="object-cover"
+                          className="object-cover pointer-events-none"
+                          draggable={false}
                         />
                       </div>
                     )}
@@ -369,7 +374,8 @@ export default async function CategoryPage({
                                 alt={post.author.name || "Author"}
                                 width={32}
                                 height={32}
-                                className="rounded-full border-2 border-white/20"
+                                className="rounded-full border-2 border-white/20 pointer-events-none"
+                                draggable={false}
                               />
                             )}
                             <div>

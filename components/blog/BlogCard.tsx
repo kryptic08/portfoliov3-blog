@@ -20,7 +20,8 @@ export default function BlogCard({ post }: BlogCardProps) {
             alt={post.title}
             width={800}
             height={400}
-            className="rounded-lg object-cover w-full"
+            className="rounded-lg object-cover w-full pointer-events-none"
+            draggable={false}
           />
         </div>
       )}
@@ -33,7 +34,8 @@ export default function BlogCard({ post }: BlogCardProps) {
               alt={post.author.name || "Author"}
               width={32}
               height={32}
-              className="rounded-full"
+              className="rounded-full pointer-events-none"
+              draggable={false}
             />
           )}
           <div className="text-sm opacity-70">

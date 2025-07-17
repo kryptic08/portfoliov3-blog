@@ -192,8 +192,9 @@ export default function HomeClient({
                 src="/blue-home-desktop.png"
                 alt="Profile Cover"
                 fill
-                className="object-cover"
+                className="object-cover pointer-events-none"
                 priority
+                draggable={false}
               />
               {/* Smooth gradient overlay for better transition */}
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-950/90"></div>
@@ -330,7 +331,8 @@ export default function HomeClient({
                           alt={post.author.name || "Author"}
                           width={32}
                           height={32}
-                          className="rounded-full sm:w-10 sm:h-10"
+                          className="rounded-full sm:w-10 sm:h-10 pointer-events-none"
+                          draggable={false}
                         />
                       )}
                       <div className="flex flex-col sm:flex-row sm:items-center">
@@ -369,7 +371,8 @@ export default function HomeClient({
                             alt={post.title}
                             width={800}
                             height={400}
-                            className="rounded-lg sm:rounded-xl object-cover w-full"
+                            className="rounded-lg sm:rounded-xl object-cover w-full pointer-events-none"
+                            draggable={false}
                           />
                         </div>
                       )}

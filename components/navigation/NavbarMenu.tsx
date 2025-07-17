@@ -56,8 +56,9 @@ export const Menu = ({
             alt="Kirby Logo"
             width={22}
             height={22}
-            className="w-full h-full brightness-0 invert"
+            className="w-full h-full brightness-0 invert pointer-events-none"
             priority
+            draggable={false}
           />
         </div>
         <div className="hidden md:flex items-center">

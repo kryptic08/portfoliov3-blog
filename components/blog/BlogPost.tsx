@@ -155,7 +155,8 @@ const BlogPost = ({ post }: BlogPostProps) => {
                       src={post.author.photo.url}
                       alt={post.author.name}
                       fill
-                      className="object-cover"
+                      className="object-cover pointer-events-none"
+                      draggable={false}
                     />
                   </div>
                 )}
@@ -176,8 +177,9 @@ const BlogPost = ({ post }: BlogPostProps) => {
                 src={post.featuredImage.url}
                 alt={post.title}
                 fill
-                className="object-contain sm:object-cover rounded-lg"
+                className="object-contain sm:object-cover rounded-lg pointer-events-none"
                 priority
+                draggable={false}
               />
             </div>
           </div>
@@ -298,7 +300,8 @@ const BlogPost = ({ post }: BlogPostProps) => {
                   alt={post.author.name}
                   width={40}
                   height={40}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover pointer-events-none"
+                  draggable={false}
                 />
               </div>
             )}
