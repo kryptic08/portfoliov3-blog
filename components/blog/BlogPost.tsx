@@ -3,7 +3,14 @@ import Image from "next/image";
 import { format } from "date-fns";
 import { BlogPost as BlogPostType } from "@/types/blog";
 import { useState, useEffect } from "react";
-import { Check, Link2, Facebook, Twitter, Linkedin } from "lucide-react";
+import {
+  Check,
+  Link2,
+  Facebook,
+  Twitter,
+  Linkedin,
+  ArrowUp,
+} from "lucide-react";
 
 interface BlogPostProps {
   post: BlogPostType;
@@ -12,6 +19,8 @@ interface BlogPostProps {
 const BlogPost = ({ post }: BlogPostProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shouldAnimate, setShouldAnimate] = useState(false);
+  const [animationDuration, setAnimationDuration] = useState(20);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,6 +42,31 @@ const BlogPost = ({ post }: BlogPostProps) => {
     window.addEventListener("scroll", throttledScroll, { passive: true });
     return () => window.removeEventListener("scroll", throttledScroll);
   }, []);
+
+  useEffect(() => {
+    const checkTextOverflow = () => {
+      const container = document.querySelector(".marquee-container");
+      const text = document.querySelector(".marquee-test-text");
+
+      if (container && text) {
+        const containerWidth = container.clientWidth;
+        const textWidth = text.scrollWidth;
+        const needsAnimation = textWidth > containerWidth;
+
+        setShouldAnimate(needsAnimation);
+
+        if (needsAnimation) {
+          // Adjust duration based on text length (longer text = longer duration)
+          const duration = Math.max(8, Math.min(25, textWidth / 20));
+          setAnimationDuration(duration);
+        }
+      }
+    };
+
+    checkTextOverflow();
+    window.addEventListener("resize", checkTextOverflow);
+    return () => window.removeEventListener("resize", checkTextOverflow);
+  }, [post.title]);
 
   const handleCopyLink = async () => {
     try {
@@ -80,13 +114,20 @@ const BlogPost = ({ post }: BlogPostProps) => {
     );
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   if (!post) return <div>Post not found</div>;
 
   return (
     <>
       <article className="max-w-4xl mx-auto px-4 py-8">
         <header className="mb-8">
-          <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
+          <h1 className="text-4xl text-white font-bold mb-4">{post.title}</h1>
 
           {post.category && post.category.length > 0 && (
             <div className="mb-4 flex flex-wrap gap-2">
@@ -185,6 +226,19 @@ const BlogPost = ({ post }: BlogPostProps) => {
         />
       </article>
 
+      {/* Scroll to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-22 sm:bottom-26 right-4 w-12 h-12 bg-white/5 backdrop-blur-xl rounded-full border border-white/10 transition-all duration-700 ease-out shadow-2xl hover:bg-white/10 ${
+          isScrolled
+            ? "translate-y-0 opacity-100"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+        title="Scroll to top"
+      >
+        <ArrowUp className="w-5 h-5 text-white/90 mx-auto" />
+      </button>
+
       {/* Bottom Navigation Bar */}
       <div
         className={`fixed bottom-4 left-4 right-4 w-auto bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-3 sm:p-4 transition-all duration-700 ease-out shadow-2xl ${
@@ -193,9 +247,50 @@ const BlogPost = ({ post }: BlogPostProps) => {
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
       >
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
+        <style jsx>{`
+          .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+          }
+
+          .marquee-test-text {
+            position: absolute;
+            visibility: hidden;
+            white-space: nowrap;
+            top: 0;
+            left: 0;
+          }
+
+          .marquee-wrapper {
+            display: flex;
+            width: ${shouldAnimate ? "200%" : "100%"};
+          }
+
+          .marquee-content {
+            flex: 0 0 ${shouldAnimate ? "100%" : "auto"};
+            ${shouldAnimate
+              ? `animation: marquee-smooth ${animationDuration}s linear infinite;`
+              : ""}
+          }
+
+          .marquee-content:hover {
+            ${shouldAnimate ? "animation-play-state: paused;" : ""}
+          }
+
+          @keyframes marquee-smooth {
+            0% {
+              transform: translateX(0%);
+            }
+            100% {
+              transform: translateX(-100%);
+            }
+          }
+        `}</style>
+
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Post Info */}
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {post.author?.photo && (
               <div className="w-8 h-8 sm:w-10 sm:h-10 border-2 border-white/20 rounded-full overflow-hidden flex-shrink-0">
                 <Image
@@ -208,64 +303,83 @@ const BlogPost = ({ post }: BlogPostProps) => {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-bold text-white/90 truncate">
-                {post.title}
-              </h3>
-              <div className="flex items-center gap-2 text-xs text-white/70">
-                <span>{post.author?.name}</span>
-                <span>•</span>
-                <time dateTime={post.createdAt}>
-                  {format(new Date(post.createdAt), "MMM d, yyyy")}
+              <div className="marquee-container">
+                {/* Hidden text for measurement */}
+                <h3 className="marquee-test-text text-sm sm:text-base font-bold text-white/90">
+                  {post.title}
+                </h3>
+
+                <div className="marquee-wrapper">
+                  <div className="marquee-content">
+                    <h3
+                      className={`text-sm sm:text-base font-bold text-white/90 whitespace-nowrap ${
+                        shouldAnimate ? "pr-8" : ""
+                      }`}
+                    >
+                      {post.title}
+                    </h3>
+                  </div>
+                  {shouldAnimate && (
+                    <div className="marquee-content">
+                      <h3 className="text-sm sm:text-base font-bold text-white/90 whitespace-nowrap pr-8">
+                        {post.title}
+                      </h3>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 sm:gap-2 text-xs text-white/70 mt-0.5">
+                <span className="truncate max-w-[80px] sm:max-w-none">
+                  {post.author?.name}
+                </span>
+                <span className="flex-shrink-0">•</span>
+                <time dateTime={post.createdAt} className="flex-shrink-0">
+                  {format(new Date(post.createdAt), "MMM d")}
                 </time>
               </div>
             </div>
           </div>
 
           {/* Share Buttons */}
-          <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             {/* Copy Link Button */}
             <button
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1 bg-white/10 text-white/90 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+              className="inline-flex items-center justify-center bg-white/10 text-white/90 w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+              title={copied ? "Copied!" : "Copy Link"}
             >
               {copied ? (
-                <>
-                  <Check className="w-3 h-3" />
-                  <span className="hidden sm:inline text-xs">Copied!</span>
-                </>
+                <Check className="w-3 h-3 sm:w-4 sm:h-4" />
               ) : (
-                <>
-                  <Link2 className="w-3 h-3" />
-                  <span className="hidden sm:inline text-xs">Copy</span>
-                </>
+                <Link2 className="w-3 h-3 sm:w-4 sm:h-4" />
               )}
             </button>
 
             {/* Facebook Share */}
             <button
               onClick={shareToFacebook}
-              className="inline-flex items-center gap-1 bg-blue-600/20 text-blue-400 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-400/20 hover:bg-blue-600/30 transition-all"
+              className="inline-flex items-center justify-center bg-blue-600/20 text-blue-400 w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-sm border border-blue-400/20 hover:bg-blue-600/30 transition-all"
+              title="Share on Facebook"
             >
-              <Facebook className="w-3 h-3" />
-              <span className="hidden sm:inline text-xs">Facebook</span>
+              <Facebook className="w-3 h-3 sm:w-4 sm:h-4" />
             </button>
 
             {/* Twitter Share */}
             <button
               onClick={shareToTwitter}
-              className="inline-flex items-center gap-1 bg-sky-500/20 text-sky-400 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-sky-400/20 hover:bg-sky-500/30 transition-all"
+              className="inline-flex items-center justify-center bg-sky-500/20 text-sky-400 w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-sm border border-sky-400/20 hover:bg-sky-500/30 transition-all"
+              title="Share on Twitter"
             >
-              <Twitter className="w-3 h-3" />
-              <span className="hidden sm:inline text-xs">Twitter</span>
+              <Twitter className="w-3 h-3 sm:w-4 sm:h-4" />
             </button>
 
             {/* LinkedIn Share */}
             <button
               onClick={shareToLinkedIn}
-              className="inline-flex items-center gap-1 bg-blue-800/20 text-blue-300 px-2 py-1.5 rounded-full text-sm font-medium backdrop-blur-sm border border-blue-300/20 hover:bg-blue-800/30 transition-all"
+              className="inline-flex items-center justify-center bg-blue-800/20 text-blue-300 w-8 h-8 sm:w-10 sm:h-10 rounded-full backdrop-blur-sm border border-blue-300/20 hover:bg-blue-800/30 transition-all"
+              title="Share on LinkedIn"
             >
-              <Linkedin className="w-3 h-3" />
-              <span className="hidden sm:inline text-xs">LinkedIn</span>
+              <Linkedin className="w-3 h-3 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>

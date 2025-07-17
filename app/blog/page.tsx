@@ -170,7 +170,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                     className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden relative"
                   >
                     {/* Full Width Image with Gradient Overlay */}
-                    <div className="relative h-96 lg:h-[500px] w-full">
+                    <div className="relative h-80 sm:h-96 lg:h-[500px] w-full">
                       {featuredPost.featuredImage && (
                         <Image
                           src={featuredPost.featuredImage.url}
@@ -180,46 +180,46 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                           priority
                         />
                       )}
-                      {/* Gradient overlay from transparent to black */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+                      {/* Enhanced gradient overlay for better mobile readability */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 sm:via-black/70 to-transparent" />
 
                       {/* Content positioned over the image */}
-                      <div className="absolute bottom-0 left-0 right-0 p-6 lg:p-10 text-white">
+                      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-10 text-white">
                         <div className="max-w-4xl">
-                          <div className="mb-4">
-                            <span className="inline-block bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm font-medium border border-blue-500/30 backdrop-blur-sm">
+                          <div className="mb-3 sm:mb-4">
+                            <span className="inline-block bg-blue-500/20 text-blue-400 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-medium border border-blue-500/30 backdrop-blur-sm">
                               Featured Post
                             </span>
                           </div>
 
-                          <h2 className="text-3xl lg:text-5xl font-bold mb-4 leading-tight">
+                          <h2 className="text-xl sm:text-3xl lg:text-5xl font-bold mb-3 sm:mb-4 leading-tight break-words">
                             {featuredPost.title}
                           </h2>
 
                           {featuredPost.excerpt && (
-                            <p className="text-gray-200 mb-6 text-lg lg:text-xl leading-relaxed max-w-3xl">
+                            <p className="text-gray-200 mb-4 sm:mb-6 text-sm sm:text-lg lg:text-xl leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
                               {featuredPost.excerpt}
                             </p>
                           )}
 
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                          <div className="flex items-start justify-between gap-4 sm:block">
+                            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                               {featuredPost.author?.photo && (
                                 <Image
                                   src={featuredPost.author.photo.url}
                                   alt={featuredPost.author.name || "Author"}
-                                  width={48}
-                                  height={48}
-                                  className="rounded-full border-2 border-white/20"
+                                  width={32}
+                                  height={32}
+                                  className="sm:w-12 sm:h-12 rounded-full border-2 border-white/20 flex-shrink-0"
                                 />
                               )}
-                              <div>
-                                <p className="font-medium text-lg">
+                              <div className="min-w-0">
+                                <p className="font-medium text-sm sm:text-lg truncate">
                                   {featuredPost.author?.name}
                                 </p>
                                 <time
                                   dateTime={featuredPost.createdAt}
-                                  className="text-gray-300 text-sm"
+                                  className="text-gray-300 text-xs sm:text-sm"
                                 >
                                   {new Date(
                                     featuredPost.createdAt
@@ -227,39 +227,41 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                 </time>
                               </div>
                             </div>
-                          </div>
 
-                          {featuredPost.category &&
-                            featuredPost.category.length > 0 && (
-                              <div className="flex flex-wrap gap-2 mt-6">
-                                {featuredPost.category.map((cat) => (
-                                  <span
-                                    key={cat.slug}
-                                    className="inline-block bg-white/10 text-white px-3 py-1 rounded-full text-sm backdrop-blur-sm border border-white/20"
-                                  >
-                                    {cat.name}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
+                            <div className="flex flex-col items-end gap-2 flex-shrink-0 sm:absolute sm:bottom-6 sm:right-6 lg:bottom-10 lg:right-10">
+                              {featuredPost.category &&
+                                featuredPost.category.length > 0 && (
+                                  <div className="flex flex-wrap gap-1 justify-end">
+                                    {featuredPost.category
+                                      .slice(0, 2)
+                                      .map((cat) => (
+                                        <span
+                                          key={cat.slug}
+                                          className="inline-block bg-white/10 text-white px-2 py-1 rounded-full text-xs backdrop-blur-sm border border-white/20"
+                                        >
+                                          {cat.name}
+                                        </span>
+                                      ))}
+                                  </div>
+                                )}
 
-                          <div className="flex flex-wrap gap-2 mt-6">
-                            <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-sm backdrop-blur-sm bg-white/10 px-3 py-1 rounded-full border border-white/20">
-                              Read Article
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M9 5l7 7-7 7"
-                                />
-                              </svg>
-                            </span>
+                              <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-xs backdrop-blur-sm bg-white/10 px-2 py-1 rounded-full border border-white/20">
+                                Read Article
+                                <svg
+                                  className="w-3 h-3"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M9 5l7 7-7 7"
+                                  />
+                                </svg>
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -292,13 +294,13 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                             </div>
                           )}
 
-                          <div className="p-5 flex-grow flex flex-col">
+                          <div className="p-5 flex-grow flex flex-col bg-black/20 backdrop-blur-md border-t border-white/10">
                             <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors">
                               {post.title}
                             </h3>
 
                             {post.excerpt && (
-                              <p className="text-gray-400 mb-4 text-sm line-clamp-3 leading-relaxed">
+                              <p className="text-gray-300 mb-4 text-sm line-clamp-3 leading-relaxed">
                                 {post.excerpt}
                               </p>
                             )}
@@ -308,7 +310,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                 {post.category.slice(0, 2).map((cat) => (
                                   <span
                                     key={cat.slug}
-                                    className="inline-block bg-blue-500/10 text-blue-400 px-2 py-1 rounded-full text-xs"
+                                    className="inline-block bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full text-xs backdrop-blur-sm border border-blue-400/30"
                                   >
                                     {cat.name}
                                   </span>
@@ -316,7 +318,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                               </div>
                             )}
 
-                            <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-800/20">
+                            <div className="mt-auto flex items-center justify-between pt-4 border-t border-white/10">
                               <div className="flex items-center gap-2">
                                 {post.author?.photo && (
                                   <Image
@@ -324,10 +326,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                     alt={post.author.name || "Author"}
                                     width={24}
                                     height={24}
-                                    className="rounded-full"
+                                    className="rounded-full border border-white/20"
                                   />
                                 )}
-                                <div className="text-xs text-gray-400">
+                                <div className="text-xs text-gray-300">
                                   <p className="font-medium">
                                     {post.author?.name}
                                   </p>
@@ -338,7 +340,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                                   </time>
                                 </div>
                               </div>
-                              <span className="text-blue-500 text-sm group-hover:underline">
+                              <span className="text-blue-400 text-sm group-hover:underline font-medium">
                                 Read →
                               </span>
                             </div>

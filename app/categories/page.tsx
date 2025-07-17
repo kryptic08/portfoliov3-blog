@@ -120,7 +120,7 @@ export default async function CategoriesPage() {
 
                     {/* Content Overlay */}
                     <div className="absolute bottom-0 left-0 right-0 p-1 text-white">
-                      <div className="bg-black/[.1] dark:bg-white/[.02] backdrop-blur-sm rounded-lg border border-gray-800/20 p-4">
+                      <div className="bg-black/[.1] dark:bg-white/[.02] backdrop-blur-sm rounded-[10px] rounded-tl-[12px] rounded-tr-[90px] border border-white/15 p-6">
                         <h2 className="text-2xl font-bold mb-2 group-hover:text-blue-400 transition-colors">
                           {category.name}
                         </h2>
