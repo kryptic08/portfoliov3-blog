@@ -3,14 +3,7 @@ import Image from "next/image";
 import { format } from "date-fns";
 import { BlogPost as BlogPostType } from "@/types/blog";
 import { useState, useEffect } from "react";
-import {
-  Share2,
-  Check,
-  Link2,
-  Facebook,
-  Twitter,
-  Linkedin,
-} from "lucide-react";
+import { Check, Link2, Facebook, Twitter, Linkedin } from "lucide-react";
 
 interface BlogPostProps {
   post: BlogPostType;
@@ -19,7 +12,6 @@ interface BlogPostProps {
 const BlogPost = ({ post }: BlogPostProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showShareMenu, setShowShareMenu] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {

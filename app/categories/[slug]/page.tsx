@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { getCategoryPostUrl } from "@/utils/urls";
 import { Metadata } from "next";
 import CategorySortFilter from "@/components/categories/CategorySortFilter";
+import { BlogPost } from "@/types/blog";
 
 // Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
@@ -94,7 +95,7 @@ export default async function CategoryPage({
   const resolvedSearchParams = await searchParams;
   const sortOrder = resolvedSearchParams.sort as string | undefined;
 
-  let posts: any[] = [];
+  let posts: BlogPost[] = [];
 
   try {
     posts = await getPostsByCategory(slug);

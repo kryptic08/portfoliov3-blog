@@ -55,7 +55,6 @@ export default function HomeClient({
 
   // Calculate smooth opacity based on scroll position
   const profileOpacity = Math.max(0.2, 1 - scrollY / 300);
-  const bottomBarOpacity = Math.min(1, (scrollY - 100) / 200);
 
   return (
     <>
