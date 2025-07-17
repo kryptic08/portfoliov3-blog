@@ -39,8 +39,16 @@ export async function getPosts(): Promise<BlogPost[]> {
     return posts || [];
   } catch (error) {
     console.error("Error fetching posts:", error);
-    // Return empty array for edge runtime compatibility
-    return [];
+    
+    // Better error handling for production
+    if (process.env.NODE_ENV === 'production') {
+      // In production, return empty array but log the error
+      console.error("Production error - returning empty array");
+      return [];
+    }
+    
+    // In development, throw the error so you can debug it
+    throw error;
   }
 }
 
@@ -83,7 +91,13 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
     return post || null;
   } catch (error) {
     console.error(`Error fetching post with slug ${slug}:`, error);
-    return null;
+    
+    // Better error handling for production
+    if (process.env.NODE_ENV === 'production') {
+      return null;
+    }
+    
+    throw error;
   }
 }
 

@@ -2,12 +2,30 @@ name = "portfoliov3-blog"
 compatibility_date = "2024-01-01"
 pages_build_output_dir = ".next"
 
+# Add build configuration
+[build]
+command = "npm run build"
+cwd = "."
+
 [env.production]
 compatibility_date = "2024-01-01"
 FILE_SIZE_LIMIT = "25000000"  # 25MB limit
+# Add environment variables for production
+NODE_ENV = "production"
+NEXT_TELEMETRY_DISABLED = "1"
 
 [env.preview]
 compatibility_date = "2024-01-01"
+NODE_ENV = "production"
+
+# Add functions configuration for edge runtime
+[[env.production.services]]
+binding = "ASSETS"
+service = "portfoliov3-blog"
+
+[[env.preview.services]]
+binding = "ASSETS"
+service = "portfoliov3-blog"
 
 # Exclude cache files and other build artifacts that aren't needed for deployment
 exclude = [

@@ -12,6 +12,8 @@ A modern blog built with Next.js, TypeScript, and Tailwind CSS, featuring dynami
 
 ## Getting Started
 
+### Development
+
 First, install the dependencies:
 
 ```bash
@@ -20,6 +22,20 @@ npm install
 yarn install
 # or
 pnpm install
+```
+
+Copy the environment variables template:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local` and add your Hygraph CMS credentials:
+
+```env
+NEXT_PUBLIC_HYGRAPH_ENDPOINT=your_hygraph_endpoint
+HYGRAPH_API_ENDPOINT=your_hygraph_endpoint
+HYGRAPH_AUTH_TOKEN=your_hygraph_token
 ```
 
 Then, run the development server:
@@ -36,14 +52,51 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Production Build
+
+For production deployment:
+
+```bash
+npm run build
+npm run start
+```
+
+For Cloudflare Pages deployment:
+
+```bash
+npm run build:cloudflare
+```
+
 ## Environment Variables
 
 Create a `.env.local` file in the root directory and add your Hygraph CMS credentials:
 
 ```env
-HYGRAPH_ENDPOINT=your_hygraph_endpoint
-HYGRAPH_TOKEN=your_hygraph_token
+NEXT_PUBLIC_HYGRAPH_ENDPOINT=your_hygraph_endpoint
+HYGRAPH_API_ENDPOINT=your_hygraph_endpoint
+HYGRAPH_AUTH_TOKEN=your_hygraph_token
 ```
+
+### Required Environment Variables
+
+- `NEXT_PUBLIC_HYGRAPH_ENDPOINT`: Your Hygraph GraphQL endpoint
+- `HYGRAPH_API_ENDPOINT`: Alternative name for the endpoint
+- `HYGRAPH_AUTH_TOKEN`: Your Hygraph authentication token (if required)
+
+## Deployment
+
+### Cloudflare Pages
+
+1. Connect your repository to Cloudflare Pages
+2. Set the build command to: `npm run build`
+3. Set the output directory to: `.next`
+4. Add your environment variables in the Cloudflare Pages dashboard
+
+### Vercel
+
+1. Connect your repository to Vercel
+2. Add your environment variables in the Vercel dashboard
+3. Deploy automatically on push
 
 ## Project Structure
 
@@ -57,10 +110,31 @@ HYGRAPH_TOKEN=your_hygraph_token
 ## Tech Stack
 
 - **Framework**: Next.js 14 with App Router
+- **Runtime**: Edge Runtime for optimal performance
 - **Styling**: Tailwind CSS v4
 - **Typography**: JetBrains Mono font
 - **CMS**: Hygraph (GraphQL)
 - **Deployment**: Optimized for Vercel and Cloudflare Pages
+
+## Troubleshooting
+
+### Build Issues
+
+If you encounter build issues:
+
+1. Check that all environment variables are properly set
+2. Verify your Hygraph endpoint is accessible
+3. Clear Next.js cache: `rm -rf .next`
+4. Reinstall dependencies: `rm -rf node_modules package-lock.json && npm install`
+
+### Production vs Development Differences
+
+If production doesn't match localhost:
+
+1. Ensure environment variables are set in production
+2. Check that the Hygraph endpoint is accessible from your deployment platform
+3. Verify that the build process completes successfully
+4. Check deployment logs for any errors
 
 ## Learn More
 

@@ -33,16 +33,32 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  // Remove output: 'standalone' for Cloudflare Pages
+  // output: 'standalone', // Remove this line
+
   // Optimize build for Cloudflare Pages
   experimental: {
-    // Disable webpack build cache to prevent large cache files
+    // Enable for better performance
+    optimizeCss: true,
     webpackBuildWorker: false,
   },
 
+  // Add trailingSlash for consistent URLs
+  trailingSlash: false,
+
   // Optimize webpack configuration
   webpack: (config, { isServer }) => {
-    // Disable caching for Cloudflare Pages builds
-    config.cache = false;
+    // Enable better caching for production
+    if (process.env.NODE_ENV === 'production') {
+      config.cache = {
+        type: 'filesystem',
+        buildDependencies: {
+          config: [__filename],
+        },
+      };
+    } else {
+      config.cache = false;
+    }
     
     return config;
   },
@@ -65,8 +81,28 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   
-  // Optimize for serverless/edge
-  output: 'standalone',
+  // Add proper headers for static assets
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-XSS-Protection',
+            value: '1; mode=block',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
