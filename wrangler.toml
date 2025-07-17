@@ -18,6 +18,4 @@ exclude = [
   ".next/trace",
   ".vercel"
 ]
-# Set file size limits
-[env.production]
-FILE_SIZE_LIMIT = "25000000"  # 25MB limit
+

@@ -15,8 +15,6 @@ export const hygraph = new GraphQLClient(hygraphApiEndpoint, {
           Authorization: `Bearer ${process.env.HYGRAPH_AUTH_TOKEN}`
         })
   },
-  // Add timeout for production
-  timeout: 10000,
   // Ensure we don't cache requests inappropriately
   cache: 'no-cache'
 });
