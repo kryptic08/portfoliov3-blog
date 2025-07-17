@@ -34,7 +34,6 @@ export const hygraph = new GraphQLClient(hygraphApiEndpoint, {
         })
   },
   // Configure for production
-  timeout: 30000, // 30 second timeout
   errorPolicy: 'all', // Return partial data on errors
 });
 
@@ -48,3 +47,4 @@ if (process.env.NODE_ENV === 'development') {
     NODE_ENV: process.env.NODE_ENV,
   });
 }
+
