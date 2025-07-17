@@ -1,4 +1,4 @@
-import { getPostBySlug, getPosts } from "@/services/hygraph";
+import { getPostBySlug } from "@/services/hygraph";
 import { notFound } from "next/navigation";
 import BlogPost from "@/components/blog/BlogPost";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
