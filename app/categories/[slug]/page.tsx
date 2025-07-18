@@ -123,11 +123,11 @@ export default async function CategoryPage({
                 Back to Categories
               </Link>
             </div>
-            <h1 className="text-3xl font-bold mb-8 text-center">
+            <h1 className="text-3xl font-bold mb-8 text-center text-white">
               Category: {slug}
             </h1>
             <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
-              <p className="text-xl opacity-70">
+              <p className="text-xl opacity-70 text-white">
                 No posts found in this category.
               </p>
             </div>
@@ -170,7 +170,7 @@ export default async function CategoryPage({
 
           {/* Header with title and filter */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <h1 className="text-2xl sm:text-4xl font-bold text-center sm:text-left">
+            <h1 className="text-2xl sm:text-4xl font-bold text-center sm:text-left text-white">
               {categoryName} Posts
             </h1>
 
@@ -206,7 +206,7 @@ export default async function CategoryPage({
 
                 {/* Content */}
                 <div className="p-5 flex-grow flex flex-col bg-black/20 backdrop-blur-md border-t border-white/10">
-                  <h2 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  <h2 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors text-white">
                     {post.title}
                   </h2>
 

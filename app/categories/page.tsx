@@ -8,8 +8,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Blog Categories",
-  description:
-    "Browse all blog categories covering technology, programming, web development, software engineering, and more. Find articles organized by your interests.",
+  description: "Browse all blog categories that I find interesting.",
   keywords: [
     "blog categories",
     "tech topics",
@@ -20,8 +19,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Blog Categories",
-    description:
-      "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
+    description: "Browse all blog categories that I find interesting.",
     url: "/categories",
     type: "website",
     images: [
@@ -36,8 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Blog Categories",
-    description:
-      "Browse all blog categories covering technology, programming, web development, software engineering, and more.",
+    description: "Browse all blog categories that I find interesting.",
     images: ["/og-image.png"],
   },
 };
@@ -67,7 +64,9 @@ export default async function CategoriesPage() {
             </Link>
           </div>
 
-          <h1 className="text-4xl font-bold mb-8 text-center">Categories</h1>
+          <h1 className="text-4xl font-bold mb-8 text-center text-white">
+            Categories
+          </h1>
 
           {categories.length === 0 ? (
             <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">

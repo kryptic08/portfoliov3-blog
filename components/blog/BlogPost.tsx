@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { format } from "date-fns";
 import { BlogPost as BlogPostType } from "@/types/blog";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import ImageModal from "@/components/ui/ImageModal";
 import {
   Check,
   Link2,
@@ -21,6 +22,11 @@ const BlogPost = ({ post }: BlogPostProps) => {
   const [copied, setCopied] = useState(false);
   const [shouldAnimate, setShouldAnimate] = useState(false);
   const [animationDuration, setAnimationDuration] = useState(20);
+  const [modalImage, setModalImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -121,6 +127,35 @@ const BlogPost = ({ post }: BlogPostProps) => {
     });
   };
 
+  useEffect(() => {
+    // Make all images in content clickable
+    const addImageClickHandlers = () => {
+      if (contentRef.current) {
+        const images = contentRef.current.querySelectorAll("img");
+        images.forEach((img) => {
+          img.style.cursor = "default";
+          img.style.pointerEvents = "none";
+          img.onclick = null;
+        });
+      }
+    };
+
+    addImageClickHandlers();
+  }, [post.content]);
+
+  const handleFeaturedImageClick = () => {
+    if (post.featuredImage) {
+      setModalImage({
+        src: post.featuredImage.url,
+        alt: post.title,
+      });
+    }
+  };
+
+  const closeModal = () => {
+    setModalImage(null);
+  };
+
   if (!post) return <div>Post not found</div>;
 
   return (
@@ -172,12 +207,15 @@ const BlogPost = ({ post }: BlogPostProps) => {
 
         {post.featuredImage && (
           <div className="relative w-full mb-8">
-            <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] md:aspect-[16/9]">
+            <div
+              className="relative w-full aspect-[16/9] sm:aspect-[16/10] md:aspect-[16/9] cursor-pointer"
+              onClick={handleFeaturedImageClick}
+            >
               <Image
                 src={post.featuredImage.url}
                 alt={post.title}
                 fill
-                className="object-contain sm:object-cover rounded-lg pointer-events-none"
+                className="object-contain sm:object-cover rounded-lg pointer-events-none hover:opacity-90 transition-opacity"
                 priority
                 draggable={false}
               />
@@ -186,6 +224,7 @@ const BlogPost = ({ post }: BlogPostProps) => {
         )}
 
         <div
+          ref={contentRef}
           className="prose prose-lg prose-invert max-w-none 
                      prose-headings:text-white prose-headings:font-bold prose-headings:leading-tight
                      prose-h1:text-4xl prose-h1:mb-6 prose-h1:mt-10 prose-h1:font-extrabold
@@ -207,7 +246,7 @@ const BlogPost = ({ post }: BlogPostProps) => {
                      prose-a:text-blue-400 prose-a:hover:text-blue-300 prose-a:no-underline hover:prose-a:underline
                      prose-code:bg-gray-800 prose-code:px-2 prose-code:py-1 prose-code:rounded prose-code:text-sm prose-code:text-gray-200
                      prose-pre:bg-gray-800 prose-pre:border prose-pre:border-gray-700 prose-pre:rounded-lg prose-pre:p-4 prose-pre:my-6
-                     prose-img:rounded-lg prose-img:shadow-lg prose-img:my-8
+                     prose-img:rounded-xl prose-img:shadow-2xl prose-img:my-8 prose-img:pointer-events-none prose-img:cursor-default prose-img:border prose-img:border-gray-700/30 prose-img:bg-gray-900/20 prose-img:p-2
                      prose-hr:border-gray-700 prose-hr:my-8
                      [&_h1]:text-4xl [&_h1]:font-extrabold [&_h1]:text-white [&_h1]:mb-6 [&_h1]:mt-10
                      [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mb-4 [&_h2]:mt-8
@@ -223,7 +262,8 @@ const BlogPost = ({ post }: BlogPostProps) => {
                      [&_blockquote]:bg-gray-800/30 [&_blockquote]:rounded-r-lg [&_blockquote]:text-lg 
                      [&_blockquote]:font-medium [&_blockquote]:shadow-sm [&_blockquote]:text-justify
                      [&_blockquote_p]:mb-0 [&_blockquote_p]:text-gray-300 [&_blockquote_p]:text-justify
-                     [&_li]:text-justify"
+                     [&_li]:text-justify
+                     [&_img]:rounded-xl [&_img]:shadow-2xl [&_img]:pointer-events-none [&_img]:cursor-default [&_img]:border [&_img]:border-gray-700/30 [&_img]:bg-gray-900/20 [&_img]:p-2 [&_img]:my-8"
           dangerouslySetInnerHTML={{ __html: post.content?.html || "" }}
         />
       </article>
@@ -387,6 +427,16 @@ const BlogPost = ({ post }: BlogPostProps) => {
           </div>
         </div>
       </div>
+
+      {/* Image Modal */}
+      {modalImage && (
+        <ImageModal
+          isOpen={!!modalImage}
+          onClose={closeModal}
+          src={modalImage.src}
+          alt={modalImage.alt}
+        />
+      )}
     </>
   );
 };

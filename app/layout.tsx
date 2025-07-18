@@ -10,7 +10,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://blog.kirbycope.com"),
   title: {
-    default: "Kirby Cope | Tech Blog & Programming Insights",
+    default: "Kirby Cope | Anything I find interesting",
     template: "%s | Kirby Cope",
   },
   description:
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://blog.kirbycope.com",
-    title: "Kirby Cope | Tech Blog & Programming Insights",
+    title: "Kirby Cope | Anything I find interesting",
     description:
       "A computer science student sharing thoughts on the latest tech trends, programming insights, and opinionated takes on software development.",
     siteName: "Kirby Cope's Blog",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kirby Cope | Tech Blog & Programming Insights",
+    title: "Kirby Cope | Anything I find interesting",
     description:
       "A computer science student sharing thoughts on the latest tech trends, programming insights, and opinionated takes on software development.",
     images: ["/og-image.png"],

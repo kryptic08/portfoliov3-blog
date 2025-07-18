@@ -121,7 +121,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         <div className="container mx-auto px-4 py-12 max-w-7xl">
           {/* Header with title and filters */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
-            <h1 className="text-4xl font-bold">Blogs</h1>
+            <h1 className="text-4xl font-bold text-white">Blogs</h1>
 
             {/* Filters */}
             <div className="flex flex-wrap gap-3">
@@ -275,7 +275,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               {/* Remaining Posts Grid - 3 Columns */}
               {remainingPosts.length > 0 && (
                 <div>
-                  <h2 className="text-2xl font-bold mb-8">More Articles</h2>
+                  <h2 className="text-2xl font-bold mb-8 text-white">
+                    More Articles
+                  </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {remainingPosts.map((post: BlogPost) => (
                       <Link
@@ -298,7 +300,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                           )}
 
                           <div className="p-5 flex-grow flex flex-col bg-black/20 backdrop-blur-md border-t border-white/10">
-                            <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors">
+                            <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors text-white">
                               {post.title}
                             </h3>
 
