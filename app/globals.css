@@ -30,3 +30,9 @@ body {
 .font-mono {
   font-family: var(--font-instrument-serif), monospace;
 }
+
+/* Modern Standard (Firefox, Chrome, Edge, Safari) */
+* {
+  scrollbar-width: thin; /* Options: auto | thin | none */
+}
+
