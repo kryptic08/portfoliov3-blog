@@ -3,7 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --font-jetbrains-mono: var(--font-jetbrains-mono);
+  --font-instrument-serif: var(--font-instrument-serif);
 }
 
 @theme inline {
@@ -23,27 +23,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  /* Hide scrollbar for webkit browsers */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-/* Hide scrollbar for webkit browsers */
-body::-webkit-scrollbar {
-  display: none;
-}
-
-/* Apply to all scrollable elements */
-* {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-*::-webkit-scrollbar {
-  display: none;
+  font-family: Arial, Helvetica, sans-serif,;
+  
 }
 
 .font-mono {
-  font-family: var(--font-jetbrains-mono);
+  font-family: var(--font-instrument-serif), monospace;
 }

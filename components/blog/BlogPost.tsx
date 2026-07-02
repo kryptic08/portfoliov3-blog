@@ -162,14 +162,14 @@ const BlogPost = ({ post }: BlogPostProps) => {
     <>
       <article className="max-w-4xl mx-auto px-4 py-8">
         <header className="mb-8">
-          <h1 className="text-4xl text-white font-bold mb-4">{post.title}</h1>
+          <h1 className="text-4xl md:text-6xl text-white font-bold mb-4 flex flex-wrap justify-center">{post.title}</h1>
 
           {post.category && post.category.length > 0 && (
-            <div className="mb-4 flex flex-wrap gap-2">
+            <div className="mb-4 flex flex-wrap gap-2 justify-center">
               {post.category.map((cat) => (
                 <span
                   key={cat.slug}
-                  className="inline-block bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full text-sm"
+                  className="inline-block bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full text-xl"
                 >
                   {cat.name}
                 </span>
@@ -178,10 +178,12 @@ const BlogPost = ({ post }: BlogPostProps) => {
           )}
 
           {post.excerpt && (
-            <p className="text-lg text-gray-300 mb-4">{post.excerpt}</p>
+            <p className="text-md md:text-xl text-gray-300 mb-4 flex justify-center min-w-[2x`00px] max-w-[800px] text-center">
+              {post.excerpt}
+            </p>
           )}
 
-          <div className="flex items-center text-sm text-gray-500 mb-6">
+          <div className="flex justify-center text-sm text-gray-500 mb-6">
             {post.author && (
               <div className="flex items-center mr-4">
                 {post.author.photo && (
@@ -195,13 +197,14 @@ const BlogPost = ({ post }: BlogPostProps) => {
                     />
                   </div>
                 )}
-                <span className="pl-3 text-gray-300">{post.author.name}</span>
-              </div>
-            )}
+                <span className="pr-3 text-gray-300">{post.author.name}</span>
 
-            <time dateTime={post.createdAt}>
+                  <time dateTime={post.createdAt}>
               {format(new Date(post.createdAt), "MMMM d, yyyy")}
             </time>
+
+              </div>
+            )}
           </div>
         </header>
 
@@ -254,15 +257,15 @@ const BlogPost = ({ post }: BlogPostProps) => {
                      [&_h4]:text-xl [&_h4]:font-medium [&_h4]:text-white [&_h4]:mb-2 [&_h4]:mt-5
                      [&_h5]:text-lg [&_h5]:font-medium [&_h5]:text-white [&_h5]:mb-2 [&_h5]:mt-4
                      [&_h6]:text-base [&_h6]:font-medium [&_h6]:text-white [&_h6]:mb-2 [&_h6]:mt-3
-                     [&_p]:text-gray-300 [&_p]:leading-relaxed [&_p]:mb-6 [&_p]:text-base [&_p]:mt-0 [&_p]:text-justify
+                     [&_p]:text-gray-300 [&_p]:leading-relaxed [&_p]:mb-6 [&_p]:text-base [&_p]:mt-0 [&_p]
                      [&_strong]:text-white [&_strong]:font-extrabold
                      [&_b]:text-white [&_b]:font-extrabold
                      [&_blockquote]:border-l-4 [&_blockquote]:border-blue-500 [&_blockquote]:pl-6 [&_blockquote]:pr-4 
                      [&_blockquote]:py-4 [&_blockquote]:my-6 [&_blockquote]:italic [&_blockquote]:text-gray-300 
                      [&_blockquote]:bg-gray-800/30 [&_blockquote]:rounded-r-lg [&_blockquote]:text-lg 
-                     [&_blockquote]:font-medium [&_blockquote]:shadow-sm [&_blockquote]:text-justify
-                     [&_blockquote_p]:mb-0 [&_blockquote_p]:text-gray-300 [&_blockquote_p]:text-justify
-                     [&_li]:text-justify
+                     [&_blockquote]:font-medium [&_blockquote]:shadow-sm [&_blockquote]
+                     [&_blockquote_p]:mb-0 [&_blockquote_p]:text-gray-300 [&_blockquote_p]
+                     [&_li]
                      [&_img]:rounded-xl [&_img]:shadow-2xl [&_img]:pointer-events-none [&_img]:cursor-default [&_img]:border [&_img]:border-gray-700/30 [&_img]:bg-gray-900/20 [&_img]:p-2 [&_img]:my-8"
           dangerouslySetInnerHTML={{ __html: post.content?.html || "" }}
         />

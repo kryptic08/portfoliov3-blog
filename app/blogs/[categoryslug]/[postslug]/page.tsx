@@ -115,7 +115,7 @@ export default async function BlogPostPage({
           <div className="mb-8">
             <Link
               href={`/categories/${categoryslug}`}
-              className="text-blue-500 hover:underline flex items-center gap-2 mb-4"
+              className="text-blue-500 hover:underline font-semibold  flex items-center gap-2 mb-4"
             >
               <ArrowLeft size={16} />
               Back to {categoryName}
