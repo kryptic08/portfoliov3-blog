@@ -78,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${instrumentSerif.variable} weight-normal `}>
+      <body className={`${instrumentSerif.variable}`}>
         {children}
       </body>
     </html>

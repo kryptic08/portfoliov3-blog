@@ -26,7 +26,6 @@ exclude = [
   ".next/standalone",
   ".next/server/chunks",
   ".next/server/pages",
-  ".next/server/app",
   ".next/server/vendor-chunks",
   ".next/server/flight-manifest.json",
   ".next/server/middleware-manifest.json",
@@ -51,13 +50,5 @@ exclude = [
   ".vercel",
   "out"
 ]
-  ".next/required-server-files.json",
-  ".next/routes-manifest.json",
-  "node_modules",
-  ".git",
-  "*.log",
-  "*.lock",
-  ".vercel",
-  "out"
 
 

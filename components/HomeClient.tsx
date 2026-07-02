@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
 import ProfileImage from "@/components/ProfileImage";
 import Link from "next/link";
@@ -29,11 +29,13 @@ export default function HomeClient({
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const isMobileRef = useRef(false);
 
   useEffect(() => {
-    // Check if mobile on mount and resize
     const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+      const mobile = window.innerWidth < 768;
+      isMobileRef.current = mobile;
+      setIsMobile(mobile);
     };
 
     checkMobile();
@@ -42,11 +44,9 @@ export default function HomeClient({
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setScrollY(currentScrollY);
-      // Simple threshold for mobile, more gradual for desktop
-      setIsScrolled(currentScrollY > (isMobile ? 50 : 150));
+      setIsScrolled(currentScrollY > (isMobileRef.current ? 50 : 150));
     };
 
-    // Add throttling for better performance
     let ticking = false;
     const throttledScroll = () => {
       if (!ticking) {
@@ -63,7 +63,7 @@ export default function HomeClient({
       window.removeEventListener("scroll", throttledScroll);
       window.removeEventListener("resize", checkMobile);
     };
-  }, [isMobile]);
+  }, []);
 
   // Calculate smooth opacity based on scroll position - only for desktop
   const profileOpacity = isMobile ? 1 : Math.max(0.2, 1 - scrollY / 300);
