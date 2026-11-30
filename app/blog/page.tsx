@@ -1,18 +1,19 @@
 import NavbarMenu from "@/components/navigation/NavbarMenu";
+import BlogFooter from "@/components/layout/BlogFooter";
+import SkyPageBackdrop from "@/components/ui/SkyPageBackdrop";
 import Link from "next/link";
 import Image from "next/image";
 import { getPosts, getCategories } from "@/services/hygraph";
 import { BlogPost } from "@/types/blog";
 import { getBlogPostUrl } from "@/utils/urls";
+import { estimateReadingTime } from "@/lib/utils";
 import { Metadata } from "next";
 import CategoryFilter from "@/components/filters/CategoryFilter";
 import SortFilter from "@/components/filters/SortFilter";
+import { ArrowRight, Clock } from "lucide-react";
 
-// Add Edge Runtime configuration for Cloudflare Pages
 export const runtime = "edge";
-
-// Add revalidation for production
-export const revalidate = 60; // Revalidate every minute
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "All Blog Posts",
@@ -64,7 +65,6 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   const categoryFilter = resolvedSearchParams.category as string | undefined;
   const sortOrder = resolvedSearchParams.sort as string | undefined;
 
-  // Fetch all posts and categories with better error handling
   let allPosts: BlogPost[] = [];
   let categories: Category[] = [];
 
@@ -89,278 +89,284 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     console.error("Error fetching data:", error);
   }
 
-  // Filter posts by category if selected
   const filteredPosts = categoryFilter
     ? allPosts.filter((post) =>
-        post.category?.some((cat) => cat.slug === categoryFilter)
+        post.category?.some((cat) => cat.slug === categoryFilter),
       )
     : allPosts;
 
-  // Sort posts
-  const filteredAndSortedPosts = filteredPosts.sort((a, b) => {
+  const filteredAndSortedPosts = [...filteredPosts].sort((a, b) => {
     const dateA = new Date(a.createdAt).getTime();
     const dateB = new Date(b.createdAt).getTime();
     return sortOrder === "oldest" ? dateA - dateB : dateB - dateA;
   });
 
-  // Extract featured post and remaining posts
   const featuredPost =
     filteredAndSortedPosts.length > 0 ? filteredAndSortedPosts[0] : null;
   const remainingPosts =
     filteredAndSortedPosts.length > 1 ? filteredAndSortedPosts.slice(1) : [];
 
   return (
-    <>
-      {/* Fixed navbar at the top */}
-      <div className="fixed top-0 left-0 right-0 w-full py-4 px-5 sm:px-10 z-50 bg-gray-950/60 backdrop-blur-md border-b border-gray-800/20 navbar-container">
-        <NavbarMenu />
-      </div>
+    <div className="relative min-h-screen flex flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] transition-colors duration-300">
+      <SkyPageBackdrop />
+      <NavbarMenu />
 
-      {/* Main content with padding to account for fixed navbar */}
-      <div className="min-h-screen p-2 pb-8 sm:pb-10 gap-3 sm:gap-4 sm:p-10 pt-[60px] sm:pt-[50px] font-mono bg-gray-950">
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-          {/* Header with title and filters */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12">
-            <h1 className="text-4xl font-bold text-white">Blogs</h1>
-
-            {/* Filters */}
-            <div className="flex flex-wrap gap-3">
-              <CategoryFilter
-                categories={categories}
-                selectedCategory={categoryFilter || null}
-              />
-              <SortFilter
-                sortOrder={sortOrder || "recent"}
-                selectedCategory={categoryFilter || null}
-              />
-            </div>
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-20">
+        {/* Header with Title & Existing Dropdown Filters */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)] mb-1.5">
+              ALL ARTICLES
+            </p>
+            <h1 className="font-instrument-serif text-4xl sm:text-5xl lg:text-[60px] font-normal tracking-[-0.015em] leading-[1.03] text-[var(--ink-primary)]">
+              Blogs
+            </h1>
           </div>
 
-          {/* Show loading state if no data */}
-          {allPosts.length === 0 ? (
-            <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
-              <p className="text-xl opacity-70">
-                {categoryFilter
-                  ? `No blog posts found in this category.`
-                  : "Loading blog posts..."}
-              </p>
-              <p className="mt-2">
-                {categoryFilter
-                  ? "Try selecting a different category or view all posts."
-                  : "If this persists, there may be an issue with the content API."}
-              </p>
-            </div>
-          ) : filteredAndSortedPosts.length === 0 ? (
-            <div className="text-center py-12 bg-black/[.1] dark:bg-white/[.03] p-6 rounded-xl border border-gray-800/20">
-              <p className="text-xl opacity-70">
-                No blog posts found in this category.
-              </p>
-              <p className="mt-2">
-                Try selecting a different category or view all posts.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-12">
-              {/* Featured Post - Full Width */}
-              {featuredPost && (
-                <div className="w-full">
-                  <Link
-                    href={getBlogPostUrl(featuredPost)}
-                    id={`post-${featuredPost.slug}`}
-                    className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden relative"
-                  >
-                    {/* Full Width Image with Gradient Overlay */}
-                    <div className="relative h-80 sm:h-96 lg:h-[500px] w-full">
-                      {featuredPost.featuredImage && (
-                        <Image
-                          src={featuredPost.featuredImage.url}
-                          alt={featuredPost.title}
-                          fill
-                          className="object-cover pointer-events-none"
-                          priority
-                          draggable={false}
-                        />
-                      )}
-                      {/* Enhanced gradient overlay for better mobile readability */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 sm:via-black/70 to-transparent" />
+          <div className="flex flex-wrap gap-2.5">
+            <CategoryFilter
+              categories={categories}
+              selectedCategory={categoryFilter || null}
+            />
+            <SortFilter
+              sortOrder={sortOrder || "recent"}
+              selectedCategory={categoryFilter || null}
+            />
+          </div>
+        </div>
 
-                      {/* Content positioned over the image */}
-                      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-10 text-white">
-                        <div className="max-w-4xl">
-                          <div className="mb-3 sm:mb-4">
-                            <span className="inline-block bg-blue-500/20 text-blue-400 px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-medium border border-blue-500/30 backdrop-blur-sm">
-                              Featured Post
-                            </span>
+        {allPosts.length === 0 ? (
+          <div className="md3-glass-card text-center py-14 px-6 rounded-[24px]">
+            <p className="font-inter-tight text-lg font-semibold text-[var(--ink-primary)]">
+              {categoryFilter
+                ? "No blog posts found in this category."
+                : "No blog posts available right now."}
+            </p>
+            <p className="mt-2 font-instrument-sans text-sm text-[var(--md-sys-color-on-surface-variant)]">
+              {categoryFilter
+                ? "Try selecting a different category or view all posts."
+                : "If this persists, there may be an issue with the content API."}
+            </p>
+          </div>
+        ) : filteredAndSortedPosts.length === 0 ? (
+          <div className="md3-glass-card text-center py-14 px-6 rounded-[24px]">
+            <p className="font-inter-tight text-lg font-semibold text-[var(--ink-primary)]">
+              No blog posts found in this category.
+            </p>
+            <p className="mt-2 font-instrument-sans text-sm text-[var(--md-sys-color-on-surface-variant)]">
+              Try selecting a different category or view all posts.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {/* Featured Post - Full Width (Preserved Structure, Reskinned) */}
+            {featuredPost && (
+              <div className="w-full">
+                <Link
+                  href={getBlogPostUrl(featuredPost)}
+                  id={`post-${featuredPost.slug}`}
+                  className="md3-glass-card md3-glass-card-hover rounded-[26px] block overflow-hidden relative group"
+                >
+                  <div className="relative h-80 sm:h-96 lg:h-[480px] w-full bg-[#001427]">
+                    {featuredPost.featuredImage && (
+                      <Image
+                        src={featuredPost.featuredImage.url}
+                        alt={featuredPost.title}
+                        fill
+                        className="object-cover pointer-events-none transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.02]"
+                        priority
+                        draggable={false}
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#000D1A]/95 via-[#001427]/65 to-transparent" />
+
+                    <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 lg:p-10 text-white">
+                      <div className="max-w-4xl">
+                        <div className="mb-3 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 bg-white/15 text-white px-3 py-1 rounded-full font-inter-tight text-xs font-semibold border border-white/20 backdrop-blur-md">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C1121F]" />
+                            Featured Post
+                          </span>
+                          <span className="inline-flex items-center gap-1 bg-black/35 text-white/85 px-2.5 py-1 rounded-full font-mono text-[11px] border border-white/15 backdrop-blur-md tabular-nums">
+                            <Clock className="w-3 h-3" />
+                            {estimateReadingTime(
+                              featuredPost.content?.html,
+                              featuredPost.excerpt,
+                            )}
+                          </span>
+                        </div>
+
+                        <h2 className="font-instrument-serif text-2xl sm:text-4xl lg:text-5xl font-normal mb-3 leading-[1.08] tracking-[-0.015em] break-words">
+                          {featuredPost.title}
+                        </h2>
+
+                        {featuredPost.excerpt && (
+                          <p className="font-instrument-sans text-white/85 mb-5 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl line-clamp-2 sm:line-clamp-3">
+                            {featuredPost.excerpt}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                          <div className="flex items-center gap-3 min-w-0">
+                            {featuredPost.author?.photo && (
+                              <Image
+                                src={featuredPost.author.photo.url}
+                                alt={featuredPost.author.name || "Author"}
+                                width={38}
+                                height={38}
+                                className="w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 border-white/25 object-cover shrink-0 pointer-events-none"
+                                draggable={false}
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <p className="font-inter-tight font-semibold text-sm sm:text-base truncate">
+                                {featuredPost.author?.name}
+                              </p>
+                              <time
+                                dateTime={featuredPost.createdAt}
+                                className="font-mono text-white/75 text-xs tabular-nums"
+                              >
+                                {new Date(
+                                  featuredPost.createdAt,
+                                ).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                })}
+                              </time>
+                            </div>
                           </div>
 
-                          <h2 className="text-xl sm:text-3xl lg:text-5xl font-bold mb-3 sm:mb-4 leading-tight break-words">
-                            {featuredPost.title}
-                          </h2>
-
-                          {featuredPost.excerpt && (
-                            <p className="text-gray-200 mb-4 sm:mb-6 text-sm sm:text-lg lg:text-xl leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none">
-                              {featuredPost.excerpt}
-                            </p>
-                          )}
-
-                          <div className="flex items-start justify-between gap-4 sm:block">
-                            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                              {featuredPost.author?.photo && (
-                                <Image
-                                  src={featuredPost.author.photo.url}
-                                  alt={featuredPost.author.name || "Author"}
-                                  width={32}
-                                  height={32}
-                                  className="sm:w-12 sm:h-12 rounded-full border-2 border-white/20 flex-shrink-0 pointer-events-none"
-                                  draggable={false}
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <p className="font-medium text-sm sm:text-lg truncate">
-                                  {featuredPost.author?.name}
-                                </p>
-                                <time
-                                  dateTime={featuredPost.createdAt}
-                                  className="text-gray-300 text-xs sm:text-sm"
+                          <div className="flex flex-wrap items-center gap-2">
+                            {featuredPost.category &&
+                              featuredPost.category.length > 0 &&
+                              featuredPost.category.slice(0, 2).map((cat) => (
+                                <span
+                                  key={cat.slug}
+                                  className="inline-block bg-white/15 text-white px-3 py-1 rounded-full font-inter-tight text-xs font-medium backdrop-blur-sm border border-white/20"
                                 >
-                                  {new Date(
-                                    featuredPost.createdAt
-                                  ).toLocaleDateString()}
-                                </time>
-                              </div>
-                            </div>
+                                  {cat.name}
+                                </span>
+                              ))}
 
-                            <div className="flex flex-col items-end gap-2 flex-shrink-0 sm:absolute sm:bottom-6 sm:right-6 lg:bottom-10 lg:right-10">
-                              {featuredPost.category &&
-                                featuredPost.category.length > 0 && (
-                                  <div className="flex flex-wrap gap-1 justify-end">
-                                    {featuredPost.category
-                                      .slice(0, 2)
-                                      .map((cat) => (
-                                        <span
-                                          key={cat.slug}
-                                          className="inline-block bg-white/10 text-white px-2 py-1 rounded-full text-xs backdrop-blur-sm border border-white/20"
-                                        >
-                                          {cat.name}
-                                        </span>
-                                      ))}
-                                  </div>
-                                )}
-
-                              <span className="text-blue-400 hover:text-blue-300 flex items-center gap-1 font-medium text-xs backdrop-blur-sm bg-white/10 px-2 py-1 rounded-full border border-white/20">
-                                Read Article
-                                <svg
-                                  className="w-3 h-3"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 5l7 7-7 7"
-                                  />
-                                </svg>
-                              </span>
-                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#001427] px-4 py-1.5 font-inter-tight text-xs font-semibold shadow-sm">
+                              Read Article
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </span>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </Link>
-                </div>
-              )}
+                  </div>
+                </Link>
+              </div>
+            )}
 
-              {/* Remaining Posts Grid - 3 Columns */}
-              {remainingPosts.length > 0 && (
-                <div>
-                  <h2 className="text-2xl font-bold mb-8 text-white">
-                    More Articles
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {remainingPosts.map((post: BlogPost) => (
-                      <Link
-                        href={getBlogPostUrl(post)}
-                        key={post.slug}
-                        id={`post-${post.slug}`}
-                        className="bg-black/[.1] dark:bg-white/[.03] rounded-xl border border-gray-800/20 hover:bg-black/[.15] dark:hover:bg-white/[.05] transition-colors block overflow-hidden group"
-                      >
-                        <div className="flex flex-col h-full">
-                          {post.featuredImage && (
-                            <div className="relative h-48 overflow-hidden">
+            {/* Remaining Posts Grid - 3 Columns */}
+            {remainingPosts.length > 0 && (
+              <div>
+                <h2 className="font-instrument-serif text-3xl font-normal tracking-[-0.015em] mb-6 text-[var(--ink-primary)]">
+                  More Articles
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {remainingPosts.map((post: BlogPost) => (
+                    <Link
+                      href={getBlogPostUrl(post)}
+                      key={post.slug}
+                      id={`post-${post.slug}`}
+                      className="md3-glass-card md3-glass-card-hover rounded-[24px] block overflow-hidden group"
+                    >
+                      <div className="flex flex-col h-full">
+                        {post.featuredImage && (
+                          <div className="p-3 pb-0">
+                            <div className="relative h-48 overflow-hidden rounded-[16px] bg-[var(--md-sys-color-surface-container-high)]">
                               <Image
                                 src={post.featuredImage.url}
                                 alt={post.title}
                                 fill
-                                className="object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
+                                className="object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] pointer-events-none"
                                 draggable={false}
                               />
                             </div>
+                          </div>
+                        )}
+
+                        <div className="p-5 flex-grow flex flex-col">
+                          <h3 className="font-inter-tight text-[18px] font-semibold leading-snug tracking-[-0.02em] mb-2 line-clamp-2 text-[var(--ink-primary)] group-hover:text-[var(--md-sys-color-primary)] transition-colors">
+                            {post.title}
+                          </h3>
+
+                          {post.excerpt && (
+                            <p className="font-instrument-sans text-[var(--md-sys-color-on-surface-variant)] mb-4 text-sm line-clamp-3 leading-relaxed">
+                              {post.excerpt}
+                            </p>
                           )}
 
-                          <div className="p-5 flex-grow flex flex-col bg-black/20 backdrop-blur-md border-t border-white/10">
-                            <h3 className="text-lg font-bold mb-2 line-clamp-2 group-hover:text-blue-400 transition-colors text-white">
-                              {post.title}
-                            </h3>
+                          {post.category && post.category.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mb-4">
+                              {post.category.slice(0, 2).map((cat) => (
+                                <span
+                                  key={cat.slug}
+                                  className="inline-flex h-6 items-center bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] px-2.5 rounded-full font-inter-tight text-[11px] font-semibold"
+                                >
+                                  {cat.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
 
-                            {post.excerpt && (
-                              <p className="text-gray-300 mb-4 text-sm line-clamp-3 leading-relaxed">
-                                {post.excerpt}
-                              </p>
-                            )}
-
-                            {post.category && post.category.length > 0 && (
-                              <div className="flex flex-wrap gap-1 mb-4">
-                                {post.category.slice(0, 2).map((cat) => (
-                                  <span
-                                    key={cat.slug}
-                                    className="inline-block bg-blue-500/20 text-blue-400 px-2 py-1 rounded-full text-xs backdrop-blur-sm border border-blue-400/30"
-                                  >
-                                    {cat.name}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-
-                            <div className="mt-auto flex items-center justify-between pt-4 border-t border-white/10">
-                              <div className="flex items-center gap-2">
-                                {post.author?.photo && (
-                                  <Image
-                                    src={post.author.photo.url}
-                                    alt={post.author.name || "Author"}
-                                    width={24}
-                                    height={24}
-                                    className="rounded-full border border-white/20 pointer-events-none"
-                                    draggable={false}
-                                  />
-                                )}
-                                <div className="text-xs text-gray-300">
-                                  <p className="font-medium">
-                                    {post.author?.name}
-                                  </p>
+                          <div className="mt-auto flex items-center justify-between pt-4 border-t border-[#001427]/10 dark:border-white/10">
+                            <div className="flex items-center gap-2 min-w-0">
+                              {post.author?.photo && (
+                                <Image
+                                  src={post.author.photo.url}
+                                  alt={post.author.name || "Author"}
+                                  width={26}
+                                  height={26}
+                                  className="w-6 h-6 rounded-full object-cover border border-[var(--md-glass-border)] shrink-0 pointer-events-none"
+                                  draggable={false}
+                                />
+                              )}
+                              <div className="min-w-0 text-xs text-[var(--ink-muted)]">
+                                <p className="font-inter-tight font-medium text-[var(--ink-primary)] truncate">
+                                  {post.author?.name}
+                                </p>
+                                <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
                                   <time dateTime={post.createdAt}>
                                     {new Date(
-                                      post.createdAt
-                                    ).toLocaleDateString()}
+                                      post.createdAt,
+                                    ).toLocaleDateString("en-US", {
+                                      month: "short",
+                                      day: "numeric",
+                                      year: "numeric",
+                                    })}
                                   </time>
+                                  <span>•</span>
+                                  <span>
+                                    {estimateReadingTime(
+                                      post.content?.html,
+                                      post.excerpt,
+                                    )}
+                                  </span>
                                 </div>
                               </div>
-                              <span className="text-blue-400 text-sm group-hover:underline font-medium">
-                                Read →
-                              </span>
                             </div>
+                            <span className="shrink-0 font-inter-tight text-xs font-semibold text-[var(--md-sys-color-primary)] group-hover:underline underline-offset-4">
+                              Read →
+                            </span>
                           </div>
                         </div>
-                      </Link>
-                    ))}
-                  </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <BlogFooter />
+    </div>
   );
 }

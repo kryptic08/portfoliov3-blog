@@ -15,6 +15,9 @@ export async function getPosts(): Promise<BlogPost[]> {
         excerpt
         createdAt
         updatedAt
+        content {
+          html
+        }
         featuredImage {
           url
         }
@@ -139,6 +142,9 @@ export async function getPostsByCategory(categorySlug: string) {
         excerpt
         createdAt
         updatedAt
+        content {
+          html
+        }
         featuredImage {
           url
         }

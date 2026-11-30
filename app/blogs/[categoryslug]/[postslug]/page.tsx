@@ -2,14 +2,14 @@ import { getPostBySlug } from "@/services/hygraph";
 import { notFound } from "next/navigation";
 import BlogPost from "@/components/blog/BlogPost";
 import NavbarMenu from "@/components/navigation/NavbarMenu";
+import BlogFooter from "@/components/layout/BlogFooter";
+import SkyPageBackdrop from "@/components/ui/SkyPageBackdrop";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Metadata } from "next";
 
 export const runtime = "edge";
-
-// Add revalidation for production
-export const revalidate = 60; // Revalidate every minute
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -89,42 +89,37 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  // Check if this post actually belongs to this category
   const belongsToCategory = post.category?.some(
-    (cat) => cat.slug === categoryslug
+    (cat) => cat.slug === categoryslug,
   );
 
   if (!belongsToCategory) {
     notFound();
   }
 
-  // Find the category name
   const category = post.category?.find((cat) => cat.slug === categoryslug);
   const categoryName = category?.name || categoryslug;
 
   return (
-    <>
-      {/* Fixed navbar at the top */}
-      <div className="fixed top-0 left-0 right-0 w-full py-4 px-5 sm:px-10 z-50 bg-gray-950/60 backdrop-blur-md border-b border-gray-800/20 navbar-container">
-        <NavbarMenu />
-      </div>
+    <div className="relative min-h-screen flex flex-col bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] transition-colors duration-300">
+      <SkyPageBackdrop />
+      <NavbarMenu />
 
-      {/* Main content with padding to account for fixed navbar */}
-      <div className="min-h-screen p-4 pb-16 sm:pb-20 gap-6 sm:gap-8 sm:p-20 pt-[90px] sm:pt-[120px] font-mono bg-gray-950">
-        <div className="container mx-auto max-w-4xl">
-          <div className="mb-8">
-            <Link
-              href={`/categories/${categoryslug}`}
-              className="text-blue-500 hover:underline font-semibold  flex items-center gap-2 mb-4"
-            >
-              <ArrowLeft size={16} />
-              Back to {categoryName}
-            </Link>
-          </div>
-
-          <BlogPost post={post} />
+      <main className="relative z-20 flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-20">
+        <div className="mb-6">
+          <Link
+            href={`/categories/${categoryslug}`}
+            className="md3-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-inter-tight text-xs font-semibold text-[var(--md-sys-color-on-surface)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-[var(--md-sys-color-primary)]" />
+            <span>Back to {categoryName}</span>
+          </Link>
         </div>
-      </div>
-    </>
+
+        <BlogPost post={post} />
+      </main>
+
+      <BlogFooter extraBottomPadding />
+    </div>
   );
 }

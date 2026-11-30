@@ -21,7 +21,6 @@ export default function CategoryFilter({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -38,32 +37,36 @@ export default function CategoryFilter({
     };
   }, []);
 
+  const currentLabel = selectedCategory
+    ? categories.find((cat) => cat.slug === selectedCategory)?.name ||
+      "All Categories"
+    : "All Categories";
+
   return (
     <div className="relative" ref={dropdownRef}>
-      <div
+      <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-all duration-200 shadow-lg cursor-pointer"
+        aria-expanded={isOpen}
+        className="md3-glass-pill inline-flex h-10 items-center gap-2 rounded-full px-4 font-inter-tight text-xs font-semibold text-[var(--md-sys-color-on-surface)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
       >
-        <span className="text-sm font-medium text-white/90">
-          {selectedCategory
-            ? categories.find((cat) => cat.slug === selectedCategory)?.name ||
-              "All Categories"
-            : "All Categories"}
-        </span>
+        <span>{currentLabel}</span>
         <ChevronDown
-          size={16}
-          className={`transition-transform text-white/70 ${
+          size={15}
+          className={`transition-transform duration-200 text-[var(--md-sys-color-primary)] ${
             isOpen ? "rotate-180" : ""
           }`}
         />
-      </div>
+      </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-48 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl z-50 max-h-60 overflow-y-auto">
+        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-52 rounded-[16px] border border-[var(--md-glass-border)] bg-[var(--md-sys-color-surface-container)] p-1.5 shadow-xl z-50 max-h-64 overflow-y-auto">
           <Link
             href="/blog"
-            className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
-              !selectedCategory ? "text-blue-400 bg-white/5" : "text-white/90"
+            className={`block w-full text-left rounded-[10px] px-3.5 py-2.5 font-inter-tight text-xs font-medium transition-colors ${
+              !selectedCategory
+                ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold"
+                : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"
             }`}
             onClick={() => setIsOpen(false)}
           >
@@ -74,10 +77,10 @@ export default function CategoryFilter({
             <Link
               key={category.slug}
               href={`/blog?category=${category.slug}`}
-              className={`block w-full text-left px-4 py-3 hover:bg-white/10 transition-colors text-sm ${
+              className={`block w-full text-left rounded-[10px] px-3.5 py-2.5 font-inter-tight text-xs font-medium transition-colors ${
                 selectedCategory === category.slug
-                  ? "text-blue-400 bg-white/5"
-                  : "text-white/90"
+                  ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold"
+                  : "text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]"
               }`}
               onClick={() => setIsOpen(false)}
             >
